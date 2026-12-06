@@ -25,6 +25,13 @@ for (const {path: file, kind} of require('./published-baseline.json').files) {
   assert.equal(matches.length, Number(eligible), file);
   counts[reason] = (counts[reason] || 0) + 1;
   if (!url) continue;
+  const scriptPaths = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?#]+)/gi)].map(m=>m[1]);
+  assert.equal(new Set(scriptPaths).size, scriptPaths.length, 'Repeated external script: ' + file);
+  if (html.includes('<footer class="kx-footer">')) {
+    const locale = file.split('/')[0];
+    const terms = (locale === 'ko' ? '' : '/' + locale) + '/terms/';
+    assert.ok(html.match(/<footer class="kx-footer">[\s\S]*?<\/footer>/)?.[0].includes('href="' + terms + '"'),file);
+  }
   seen.add(file);
   const pathname = new URL(url).pathname;
   assert.equal(classify(pathname), eligible, 'SPA/document boundary mismatch: ' + file);

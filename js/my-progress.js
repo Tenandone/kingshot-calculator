@@ -7,22 +7,22 @@
   if(typeof raw!=='string'||raw.length>2000||!safePath(raw.split(/[?#]/)[0])||/[\\\u0000-\u001f]/.test(raw))return '';
   const u=new URL(raw,'https://kingshotdata.kr'),p=u.pathname,q=new URLSearchParams(),value=(k,re)=>{const a=u.searchParams.getAll(k);return a.length===1&&re.test(a[0])?a[0]:'';};let hash='';
   const positive=/^[1-9]\d{0,2}$/,nonnegative=/^(?:0|[1-9]\d{0,2})$/,id=/^[A-Za-z0-9:_-]{1,220}$/;
-  if(/^\/(?:ko\/|en\/|ja\/)?buildings?\/[a-z0-9-]+(?:\.html|\/)?$/.test(p)){
+  if(/^\/(?:(?:ko|en|ja|zh-tw)\/)?buildings?\/[a-z0-9-]+(?:\.html|\/)?$/.test(p)){
    const tg=value('stage',/^tg$/),level=value('level',tg?/^tg:(?:[0-9]|10):[0-4]$/:positive);
    if(level){if(tg)q.set('stage','tg');q.set('level',level);}
    for(const k of ['from','to']){const v=value(k,nonnegative);if(v)q.set(k,v);}
    if(/^#(?:requirements|compare|truegold|effects|related|row-normal-[1-9]\d{0,2}|row-tg-(?:[0-9]|10)-[0-4])$/.test(u.hash))hash=u.hash;
    if(level&&hash.startsWith('#row-')&&hash!==('#row-'+(tg?level.replaceAll(':','-'):'normal-'+level)))hash='';
-  }else if(/^\/(?:ko\/|en\/|ja\/)?research(?:\/(?:academy|advanced-truegold))?\/?$/.test(p)){
+  }else if(/^\/(?:(?:ko|en|ja|zh-tw)\/)?research(?:\/(?:academy|advanced-truegold))?\/?$/.test(p)){
    const item=value('kdu_item',id),branch=value('kdu_branch',/^(?:academy|war-academy|advanced-war-academy)$/);
    if(item){q.set('kdu','1');if(branch)q.set('kdu_branch',branch);q.set('kdu_item',item);for(const k of ['kdu_level','kdu_from','kdu_to']){const v=value(k,positive);if(v)q.set(k,v);}}
    if(/^#(?:kr-levels|kr-range-title)$/.test(u.hash))hash=u.hash;
-  }else if(/^\/(?:ko\/|en\/|ja\/)?heroes\/?$/.test(p)){
+  }else if(/^\/(?:(?:ko|en|ja|zh-tw)\/)?heroes\/?$/.test(p)){
    const compare=value('kdu_compare',/^[a-z0-9-]+(?:,[a-z0-9-]+){0,2}$/);if(compare){q.set('kdu','1');q.set('kdu_compare',[...new Set(compare.split(','))].join(','));}
    if(u.hash==='#kh-compare')hash=u.hash;
-  }else if(/^\/(?:ko\/|en\/|ja\/)?hero\/[a-z0-9-]+\/?$/.test(p)){
+  }else if(/^\/(?:(?:ko|en|ja|zh-tw)\/)?hero\/[a-z0-9-]+\/?$/.test(p)){
    if(/^#(?:kd-hero-section-[0-3]|kh-equipment|kh-growth|kh-story|kh-talent)$/.test(u.hash))hash=u.hash;
-  }else if(/^\/(?:ko\/|en\/|ja\/)?growth-planner\/?$/.test(p)){
+  }else if(/^\/(?:(?:ko|en|ja|zh-tw)\/)?growth-planner\/?$/.test(p)){
    const entity=value('entity',id),level=value('level',/^(?:normal:[1-9]\d{0,2}|level:[1-9]\d{0,2}|tg:(?:[0-9]|10):[0-4])$/);if(entity&&level){q.set('entity',entity);q.set('level',level);}
    if(/^#(?:kp-current|kp-goals|kp-plan|kp-steps-title)$/.test(u.hash))hash=u.hash;
   }

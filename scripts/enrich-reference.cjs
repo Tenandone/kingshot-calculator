@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {parseHTML} = require('linkedom');
+const {withTerms} = require('./external/page.cjs');
 const root = path.resolve(__dirname,'..');
 const copy = {
   ko: ['거장 8명 친밀도 비교','거장','합계','각 거장의 표에서 레벨 2~5에 표시된 친밀도 네 칸을 더했습니다. 이미 3단계라면 4와 5만 더하세요. 레벨 0이나 1의 시작 비용, 문장과 승급 재료는 제외했습니다. 같은 합계라도 효과가 다르므로 이름을 눌러 목표 스킬을 확인하세요.','성장 플래너 · 건물과 연구의 선행 조건 및 남은 비용','레벨 2~5의 친밀도와 스킬별 단계표를 확인하세요.'],
@@ -33,11 +34,12 @@ function build({check=false}={}) {
   const changes=new Map();
   function edit(file,fn){
     const dest=path.join(root,file,'index.html');
-    const old=fs.readFileSync(dest,'utf8'),next=fn(old);
+    const old=fs.readFileSync(dest,'utf8'),next=withTerms(fn(old),file.split('/')[0]);
     if(old!==next)changes.set(dest,next);
   }
   const facts=new Map();
   for(const [lang,[heading,who,total,note,planner,description]] of Object.entries(copy)){
+    for(const route of ['alliance/tech','events/calendar'])edit(lang+'/'+route,s=>s);
     const list=lang+'/masters/';
     const body=[];
     for(const id of ids)edit(list+id,s=>{

@@ -24,13 +24,68 @@
   root.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});root.gtag('js',new Date());root.gtag('config',id,{...context(),send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,url_passthrough:false});
   const s=root.document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;s.referrerPolicy='no-referrer';s.onload=()=>{loaded=true;transportReady=allowed()&&!root['ga-disable-'+id];const batch=pending;pending=[];if(transportReady){for(const event of batch){if(!canSend())break;root.gtag('event',event.name,event.data);}notify();}};s.onerror=()=>{loadFailed=true;transportReady=false;pending=[];};root.document.head.appendChild(s);
  }
+ // Google supplies the revocation link on eligible pages. An excluded page
+ // has no AdSense runtime; leave that document before consulting the CMP.
+ // https://developers.google.com/funding-choices/fc-api-docs
+ const adChoices={
+  ko:['광고 개인정보 설정으로 이동','광고 개인정보 설정','이 브라우저에서 Google의 유럽 규정 메시지를 사용할 수 있는지 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.','이 브라우저에는 Google의 유럽 규정 메시지가 적용되지 않습니다.','Google 메시지에서 기존 선택을 변경하거나 동의를 철회할 수 있습니다. 아래 버튼을 누르면 기존 동의 기록을 지우고 메시지를 다시 요청합니다.','개인정보 및 쿠키 설정','다시 확인'],
+  en:['Go to ad privacy settings','Ad privacy settings','We can’t confirm whether Google’s European regulations message is available in this browser. Try again in a moment.','Google’s European regulations message does not apply in this browser.','Use Google’s message to change your choices or withdraw consent. Pressing the button clears your previous consent record and requests the message again.','Privacy and cookie settings','Check again'],
+  ja:['広告のプライバシー設定へ','広告のプライバシー設定','このブラウザで Google の欧州規制に関するメッセージを利用できるか確認できません。しばらくしてから再度お試しください。','このブラウザでは Google の欧州規制に関するメッセージは適用されません。','Google のメッセージで選択の変更や同意の撤回ができます。ボタンを押すと以前の同意記録を消去し、メッセージの再表示をリクエストします。','プライバシーと Cookie の設定','再確認'],
+  'zh-tw':['前往廣告隱私設定','廣告隱私設定','無法確認此瀏覽器是否可使用 Google 的歐洲法規訊息。請稍後再試。','此瀏覽器不適用 Google 的歐洲法規訊息。','您可以在 Google 訊息中變更選擇或撤回同意。按下按鈕會清除先前的同意紀錄並要求再次顯示訊息。','隱私權與 Cookie 設定','重新確認']
+ };
+ function googleSettings(){
+  const doc=root.document;
+  if(!doc.documentElement)return;
+  const language=()=>root.location.pathname.match(/^\/(en|ja|zh-tw)(?:\/|$)/i)?.[1]?.toLowerCase()||'ko';
+  if(!doc.head.querySelector('script[src^="https://pagead2.googlesyndication.com/pagead/js/"]')){
+   const link=doc.createElement('a');
+   link.setAttribute('data-kd-google-settings','');link.setAttribute('data-router-ignore','true');
+   link.style.cssText='display:inline-flex;align-items:center;min-height:44px;margin:4px 10px;text-decoration:underline';
+   function localize(){
+    const lang=language();
+    link.textContent=adChoices[lang][0];link.href=(lang==='ko'?'/':'/'+lang+'/')+'?privacy=google';
+   }
+   localize();root.addEventListener('kd:page-ready',localize);
+   (doc.querySelector('footer')||doc.body).appendChild(link);
+   return;
+  }
+  // A link or reload alone must never reset a visitor’s consent.
+  if(!/^\/(?:(?:en|ja|zh-tw)\/)?$/.test(root.location.pathname)||new URLSearchParams(root.location.search).get('privacy')!=='google')return;
+  const copy=adChoices[language()],box=doc.createElement('section'),title=doc.createElement('strong'),note=doc.createElement('p'),review=doc.createElement('button'),retry=doc.createElement('button');
+  box.className='kd-privacy-banner';box.setAttribute('aria-label',copy[1]);title.textContent=copy[1];
+  note.setAttribute('role','status');review.type=retry.type='button';review.textContent=copy[5];retry.textContent=copy[6];
+  review.setAttribute('data-kd-google-review','');retry.onclick=()=>root.location.reload();
+  box.append(title,note,review,retry);panel.before(box);
+  function display(state){note.textContent=copy[state];review.hidden=state!==4;retry.hidden=state!==2;}
+  display(2);
+  let requested=false;
+  review.onclick=()=>{
+   if(requested||review.hidden)return;
+   try{review.hidden=true;root.googlefc.showRevocationMessage();requested=true;box.hidden=true;}catch(_){display(2);}
+  };
+  root.addEventListener('kd:page-ready',()=>{
+   box.hidden=requested||!/^\/(?:(?:en|ja|zh-tw)\/)?$/.test(root.location.pathname)||new URLSearchParams(root.location.search).get('privacy')!=='google';
+  });
+  const fc=root.googlefc=root.googlefc||{};fc.callbackQueue=fc.callbackQueue||[];
+  try{
+   fc.callbackQueue.push({CONSENT_API_READY:()=>{
+    if(typeof root.__tcfapi!=='function')return;
+    try{root.__tcfapi('addEventListener',0,(data,ok)=>{
+     if(!ok||!data)return display(2);
+     if(data.gdprApplies===false)return display(3);
+     display(data.gdprApplies===true&&typeof root.googlefc?.showRevocationMessage==='function'&&data.eventStatus!=='cmpuishown'?4:2);
+    });}catch(_){display(2);}
+   }});
+  }catch(_){display(2);}
+ }
+
  function start(){
   const doc=root.document,style=doc.createElement('style');style.setAttribute('data-kd-privacy-style','');style.textContent='.kd-privacy-banner{position:static;box-sizing:border-box;width:calc(100% - 24px);max-width:760px;margin:12px auto;overflow-wrap:anywhere;background:#fff;color:#172a3a;padding:18px;border:1px solid #a5b6bf;border-radius:14px;box-shadow:0 8px 32px #0003;font:15px/1.6 system-ui}.kd-privacy-banner[hidden]{display:none}.kd-privacy-banner button,.kd-privacy-settings{font:inherit;background:#f1f5f9;color:#173d4a;border:1px solid #9caeb6;border-radius:8px;min-height:44px;padding:8px 16px;margin:4px;cursor:pointer}.kd-privacy-note{font-size:13px;color:#4b5d67}';doc.head.appendChild(style);
   panel=doc.createElement('section');panel.className='kd-privacy-banner';panel.innerHTML='<p data-privacy-description></p>'+(!STREAM_PRIVACY_VERIFIED?'<p class="kd-privacy-note"></p>':'')+'<button type="button" data-allow></button><button type="button" data-decline></button>';const main=doc.querySelector('main');
   if(main?.before)main.before(panel);else doc.body.appendChild(panel);
   setting=doc.createElement('button');setting.type='button';setting.className='kd-privacy-settings';(doc.querySelector('footer')||doc.body).appendChild(setting);refreshLocale();setting.onclick=()=>{refreshLocale();setting.before?.(panel);panel.hidden=false;panel.querySelector('button').focus();};
   function choose(allow){const value={necessary:true,analytics:allow,ads:false};try{root.localStorage.setItem(key,JSON.stringify(value));}catch(_){}apply(value);panel.hidden=true;setting.focus({preventScroll:true});notify();}
-  panel.querySelector('[data-allow]').onclick=()=>choose(true);panel.querySelector('[data-decline]').onclick=()=>choose(false);const saved=read();panel.hidden=!!saved;apply(saved);
+  panel.querySelector('[data-allow]').onclick=()=>choose(true);panel.querySelector('[data-decline]').onclick=()=>choose(false);const saved=read();panel.hidden=!!saved;apply(saved);googleSettings();
  }
  root.KD_PRIVACY={canRecord,canSend,send,status,refreshLocale,version:'ks-ui12-20261012'};
  root['ga-disable-'+id]=true;

@@ -27,6 +27,14 @@ for(const url of sitemapUrls){
     if(!h.includes('data-scoped-calc'))throw Error('Unexpected calculator template '+file);
     tools++;
   }else{
+    // Some localized building documents repeated the exact presentation
+    // bootstrap at the end of the body, installing a second observer.
+    const seen=new Set();
+    h=h.replace(/<script\b[^>]*\bdata-kd-presentation="v1"[^>]*><\/script>/gi,tag=>{
+      if(seen.has(tag))return '';
+      seen.add(tag);
+      return tag;
+    });
     const key=b[2].replace('.html','').replace('-localized','');
     if(review[key]){
       const level=levels[key],tc=['도시 센터','Town Center','役場','城市中心'][n];
