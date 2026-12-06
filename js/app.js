@@ -1135,6 +1135,27 @@
     return x.replace(/\.html$/i, '');
   }
 
+  // A loaded third-party script cannot be unloaded by removing its element.
+  // Start a new document only when crossing this boundary. Tests compare the
+  // route classification against all published documents, including aliases.
+  function adContentPath(pathname) {
+    var route = pathname.toLowerCase().replace(/\/index\.html$/, '/').replace(/^\/(?:(?:ko|en|ja|zh-tw)(?:\/|$))?/, '').replace(/\/$/, '');
+    if (/^(?:events\/calendar|guides\/(?:truegold|ssr-hero-vs)(?:\.html)?)$/.test(route)) return false;
+    if (/^buildings?(?:\/|$)/.test(route)) return /^buildings?(?:\/(?:truegold-crucible|war-academy)(?:\.html)?)?$/.test(route);
+    return !route || /^(?:heroes|hero|events|items|research|database|db|pet|guides|masters|alliance)(?:\/|$)/.test(route);
+  }
+  var originalAdScope = adContentPath(location.pathname);
+  function adBoundaryTarget(u) {
+    if (adContentPath(u.pathname) === originalAdScope) return '';
+    var target = u.pathname;
+    var building = target.match(/^\/(?:(ko|en|ja|zh-tw)\/)?buildings?(?:\/([^/]+))?\/?$/i);
+    if (building) {
+      target = '/' + (building[1] || normalizeLangFolder(getCurrentContentLang())) + '/buildings/' +
+        (building[2] ? stripHtmlExt(building[2]) + '.html' : '');
+    }
+    return target + u.search + u.hash;
+  }
+
   function dispatch() {
     var myVer = ++navVer;
     window.__KD_ROUTE_EPOCH = (window.__KD_ROUTE_EPOCH || 0) + 1;
@@ -1144,6 +1165,12 @@
       if (myVer !== navVer) return;
 
       canon = localizeStaticSpaUrl(canonicalize(location.href));
+      var boundary = adBoundaryTarget(canon);
+      if (boundary) {
+        ++navVer;
+        location.replace(boundary);
+        return;
+      }
       var wantUrl = canon.pathname + canon.search + canon.hash;
       var haveUrl = location.pathname + location.search + location.hash;
       if (wantUrl !== haveUrl) {
@@ -1378,6 +1405,13 @@
     var u = localizeStaticSpaUrl(canonicalize(to));
     var url = u.pathname + u.search + u.hash;
     if (window.KD_NAV) window.KD_NAV.capture();
+    var boundary = adBoundaryTarget(u);
+    if (boundary) {
+      ++navVer;
+      if (opts.replace) location.replace(boundary);
+      else location.assign(boundary);
+      return Promise.resolve();
+    }
     if (opts.replace || url === location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
     else history.pushState({}, '', url);
     return dispatch().catch(function(error){ if(intent!==navigationIntent || url!==location.pathname+location.search+location.hash)return; console.warn('[navigation] using document fallback',error); location.replace(url); });

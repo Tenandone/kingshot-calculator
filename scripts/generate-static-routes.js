@@ -646,6 +646,7 @@ function main() {
         : genericPage(route.routePath, route.lang, heroDictionaries.get(route.lang.code), heroes, events, eventDictionaries.get(route.lang.code), commonDictionaries.get(route.lang.code));
     let html = replaceHead(template, route, page);
     html = replaceContent(html, route, page);
+    html = require('./adsense-head.cjs').render(path.relative(ROOT, route.file).split(path.sep).join('/'), html);
     fs.mkdirSync(path.dirname(route.file), { recursive: true });
     fs.writeFileSync(route.file, html, 'utf8');
     generated.push(path.relative(ROOT, route.file).replace(/\\/g, '/'));

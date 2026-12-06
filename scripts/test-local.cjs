@@ -4,6 +4,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const tests = [
+  'scripts/test-adsense-head.cjs',
   'scripts/test-hub.js',
   'scripts/test-calculation-proof.js',
   'scripts/test-scoped-calculators.cjs',

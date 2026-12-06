@@ -142,8 +142,7 @@ for(const file of walk(ROOT)) {
  if(!relative.startsWith('templates/'))html=html.replace(/\bhref=(['"])([^'"]+)\1/g,(all,q,href)=>'href='+q+resolve(href,base)+q);
  // Fix the same obsolete URLs in JSON-LD.
  html=html.replace(/https:\/\/kingshotdata\.kr\/[^\s"<>]+/g,u=>{const r=resolve(u,base);return r.startsWith('/')?ORIGIN+r:r;});
- // Keep publisher ownership metadata; no ad requests until individual pages are reviewed.
- html=html.replace(/<script\b[^>]*src=["'][^"']*adsbygoogle\.js[^"']*["'][^>]*>\s*<\/script>/gi,'');
+ html=require('./adsense-head.cjs').render(relative,html);
  if(!html.includes('/js/canonical-links.js')&&!/<title[^>]*>\s*Redirecting/i.test(html))html=html.replace(/<\/head>/i,'<script src="/js/canonical-links.js?v=2026100601" defer></script>\n</head>');
  if(folders.some(x=>relative.startsWith(x+'/')) && !html.includes('class="site-footer"') && !/<title[^>]*>\s*Redirecting/i.test(html)) {
    html=html.replace(/(?:\r?\n)*<!-- shared-policy-footer:start -->[\s\S]*?<!-- shared-policy-footer:end -->\s*/g,'');
