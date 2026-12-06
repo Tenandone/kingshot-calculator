@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <meta name="theme-color" content="#ffffff" />
 
-  <meta name="description" content="核心資料驗證中，暫停計算及儲存新結果。仍可查看既有儲存紀錄。" />
+  <meta name="description" content="計算八種一般建築從目前等級的下一級到目標的總費用。只有城市中心提供基礎時間。" />
   <meta name="keywords" content="Kingshot data, heroes, buildings, pets, calculators, guides, gift codes, KingshotData" />
 
   <meta name="author" content="KingshotData" />
@@ -46,7 +46,7 @@
 
   <meta property="og:site_name" content="KingshotData">
   <meta property="og:title" content="Kingshot 建築計算器 | KingshotData 繁體中文">
-  <meta property="og:description" content="核心資料驗證中，暫停計算及儲存新結果。仍可查看既有儲存紀錄。">
+  <meta property="og:description" content="計算八種一般建築從目前等級的下一級到目標的總費用。只有城市中心提供基礎時間。">
   <meta property="og:image" content="https://kingshotdata.kr/img/kingshotdata-og-v5.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -56,7 +56,7 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kingshot 建築計算器 | KingshotData 繁體中文">
-  <meta name="twitter:description" content="核心資料驗證中，暫停計算及儲存新結果。仍可查看既有儲存紀錄。">
+  <meta name="twitter:description" content="計算八種一般建築從目前等級的下一級到目標的總費用。只有城市中心提供基礎時間。">
   <meta name="twitter:image" content="https://kingshotdata.kr/img/kingshotdata-og-v5.png">
 
   <link rel="preload" as="image" href="/img/kingshotdata-logo-56.webp?v=2026100621" />
@@ -1089,7 +1089,7 @@
 
   <main class="container" id="main" role="main"
         aria-label="Main content"
-        data-i18n-attr="aria-label:aria.main"><aside data-verification-note style="max-width:1100px;margin:16px auto;padding:14px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155"><strong>資料驗證：部分完成</strong><p style="margin:6px 0 0">本頁數值、效果及解鎖條件尚未全部驗證。未明確標示已確認的數值均為未驗證參考資料。使用未驗證核心資料的計算已停用。參考資料請核對目前遊戲畫面。</p><p><strong>核心資料驗證期間暫停計算及儲存新結果。既有儲存結果為當時的紀錄。</strong></p><p>2026-10-06核對：8種一般建築Lv.1–30資源表與市政廳Lv.2–30基本時間。原文空白費用、學院Lv.12木材單位誤植、前置條件、TG階段及戰爭學院費用仍待確認。 </p></aside>
+        data-i18n-attr="aria-label:aria.main">
 
     <section class="visually-hidden-seo" aria-label="SEO summary">
       <p id="home-seo-keywords">Kingshot heroes, buildings, calculators, gift codes, and strategy guides.</p>
@@ -1100,8 +1100,7 @@
     <div id="content" class="panel">
       <article class="ssg-initial-content" data-static-seo="true">
         <nav aria-label="Breadcrumb"><a href="https://kingshotdata.kr/zh-tw/">KingshotData</a></nav>
-        <h1>建築計算器</h1>
-        <p>核心資料驗證中，暫停計算及儲存新結果。仍可查看既有儲存紀錄。</p><p>計算結果可用來比較所選起始階段至目標階段所需的材料與時間。</p><p>遊戲更新或目前套用的增益可能使實際需求不同，進行升級前請再確認遊戲畫面。</p><p>計算會直接在瀏覽器中執行，輸入內容僅用於本次計算。</p><h2>相關計算器</h2><ul><li><a href="https://kingshotdata.kr/zh-tw/calc-gear/">領主裝備計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-charm/">領主寶石計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-training/">部隊訓練計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-pet/">寵物計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-hero-gear/">英雄裝備計算器</a></li></ul>
+        <section data-scoped-calc="building" style="max-width:960px;margin:0 auto;padding:16px;line-height:1.65;overflow-wrap:anywhere"><h1>建築資源計算器</h1><p>計算八種一般建築從目前等級的下一級到目標的總費用。只有城市中心提供基礎時間。</p><form><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))"><label style="min-width:0;display:grid;gap:6px">建築<select style="width:100%;min-width:0;padding:10px;border:1px solid #94a3b8;border-radius:8px;font:inherit;box-sizing:border-box"><option value="0">城市中心</option><option value="1">大使館</option><option value="2">指揮部</option><option value="3">步兵營</option><option value="4">騎兵營</option><option value="5">弓兵營</option><option value="6">野戰醫院</option><option value="8">學院</option></select></label><label style="min-width:0;display:grid;gap:6px">目前等級<input style="width:100%;min-width:0;padding:10px;border:1px solid #94a3b8;border-radius:8px;font:inherit;box-sizing:border-box" required type="number" inputmode="numeric" step="1" min="1" max="30" value="1"></label><label style="min-width:0;display:grid;gap:6px">目標等級<input style="width:100%;min-width:0;padding:10px;border:1px solid #94a3b8;border-radius:8px;font:inherit;box-sizing:border-box" required type="number" inputmode="numeric" step="1" min="1" max="30" value="3"></label></div><button type="submit" style="margin:16px 0;padding:12px 22px;border:0;border-radius:8px;background:#164687;color:white;font-weight:700;cursor:pointer">計算</button><output aria-live="polite" style="display:block;font-weight:700"></output></form><p>城市中心 1 → 3 需木材 180 + 805 = 985，基礎時間 6 + 60 = 66 秒。不含前置建築、協助、增益及 TG。學院 12 級的木材單位不明，因此無法計算包含該級的區間。</p><p>更新後請重新核對遊戲畫面。未驗證的自動計算與新增儲存仍暫停，保留既有紀錄。</p></section><h2>相關計算器</h2><ul><li><a href="https://kingshotdata.kr/zh-tw/calc-gear/">領主裝備計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-charm/">領主寶石計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-training/">部隊訓練計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-pet/">寵物計算器</a></li><li><a href="https://kingshotdata.kr/zh-tw/calc-hero-gear/">英雄裝備計算器</a></li></ul>
       </article>
     </div>
 

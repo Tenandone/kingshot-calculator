@@ -6,6 +6,7 @@ const root = path.resolve(__dirname, '..');
 const tests = [
   'scripts/test-hub.js',
   'scripts/test-calculation-proof.js',
+  'scripts/test-scoped-calculators.cjs',
   'scripts/test-primary-costs.js',
   'scripts/test-calculator-route-guard.js',
   'scripts/test-operator-profile.js',

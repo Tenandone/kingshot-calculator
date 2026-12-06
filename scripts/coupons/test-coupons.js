@@ -111,4 +111,20 @@ const priorActive = { code: 'TESTCODE', status: 'active', manualOverride: false,
   assert.equal(reverified.coupons[0].currentVerifiedSourceCount, undefined);
   assert.equal(result([source('a', 'active')]).coupons.length, 0, 'new single-source codes still remain candidates');
 }
+{
+  const {update}=require('./sync-coupon-digests.cjs');
+  const coupon='data/coupons.json', candidates='data/coupon-candidates.json';
+  const baseline={files:[{path:coupon},{path:candidates},{path:'index.html',sha256:'keep'}]};
+  const lastCheckedAt='2026-12-06T00:00:00Z';
+  const inputs={
+    [coupon]:JSON.stringify({schemaVersion:2,lastCheckedAt,coupons:[]}),
+    [candidates]:JSON.stringify({schemaVersion:1,lastCheckedAt,candidates:[]})
+  };
+  const next=update(baseline,inputs);
+  assert.equal(next.files[2].sha256,'keep');
+  assert.equal(next.files[0].sha256.length,64);
+  assert.deepEqual(update(next,inputs),next);
+  assert.throws(()=>update(next,{...inputs,[coupon]:'{}'}));
+  assert.throws(()=>update(next,{...inputs,[coupon]:inputs[coupon].replace('12-06','12-05')}));
+}
 console.log('Coupon automation tests passed.');

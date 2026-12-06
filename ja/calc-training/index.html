@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <meta name="theme-color" content="#ffffff" />
 
-  <meta name="description" content="主要データの検証中のため、計算と新しい結果の保存を停止しています。保存済みの記録は確認できます。" />
+  <meta name="description" content="ゲーム内に表示される1回の人数と最終所要時間から、加速時間内に完了する回数と人数を求めます。" />
   <meta name="keywords" content="Kingshot data, heroes, buildings, pets, calculators, guides, gift codes, KingshotData" />
 
   <meta name="author" content="KingshotData" />
@@ -46,7 +46,7 @@
 
   <meta property="og:site_name" content="KingshotData">
   <meta property="og:title" content="Kingshot 兵士訓練計算機 | KingshotData 日本語">
-  <meta property="og:description" content="主要データの検証中のため、計算と新しい結果の保存を停止しています。保存済みの記録は確認できます。">
+  <meta property="og:description" content="ゲーム内に表示される1回の人数と最終所要時間から、加速時間内に完了する回数と人数を求めます。">
   <meta property="og:image" content="https://kingshotdata.kr/img/kingshotdata-og-v5.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -56,7 +56,7 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kingshot 兵士訓練計算機 | KingshotData 日本語">
-  <meta name="twitter:description" content="主要データの検証中のため、計算と新しい結果の保存を停止しています。保存済みの記録は確認できます。">
+  <meta name="twitter:description" content="ゲーム内に表示される1回の人数と最終所要時間から、加速時間内に完了する回数と人数を求めます。">
   <meta name="twitter:image" content="https://kingshotdata.kr/img/kingshotdata-og-v5.png">
 
   <link rel="preload" as="image" href="/img/kingshotdata-logo-56.webp?v=2026100621" />
@@ -1094,7 +1094,7 @@
 
   <main class="container" id="main" role="main"
         aria-label="Main content"
-        data-i18n-attr="aria-label:aria.main"><aside data-verification-note style="max-width:1100px;margin:16px auto;padding:14px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155"><strong>データ検証：一部確認済み</strong><p style="margin:6px 0 0">このページの数値・効果・解放条件は全件検証されていません。確認済みと明記していない値は未検証の参考値です。未検証の主要データを使う計算は停止しています。参考資料は現在のゲーム画面で確認してください。</p><p><strong>主要データの検証のため計算と新しい結果の保存を停止しています。保存済みの結果は保存時点の記録です。</strong></p></aside>
+        data-i18n-attr="aria-label:aria.main">
 
     <section class="visually-hidden-seo" aria-label="SEO summary">
       <p id="home-seo-keywords">Kingshot heroes, buildings, calculators, gift codes, and strategy guides.</p>
@@ -1105,8 +1105,7 @@
     <div id="content" class="panel">
       <article class="ssg-initial-content" data-static-seo="true">
         <nav aria-label="Breadcrumb"><a href="https://kingshotdata.kr/ja/">KingshotData</a></nav>
-        <h1>兵士訓練計算機</h1>
-        <p>主要データの検証中のため、計算と新しい結果の保存を停止しています。保存済みの記録は確認できます。</p><p>選択した開始段階から目標段階までに必要な素材と時間を比較するための参考値を表示します。</p><p>ゲームの更新や適用中のバフにより実際の必要量が変わる場合があるため、実行前にゲーム画面でも確認してください。</p><p>計算はブラウザ内で行われ、入力値は計算のためだけに使用されます。</p><h2>関連計算機</h2><ul><li><a href="https://kingshotdata.kr/ja/calc-building/">建物計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-gear/">領主装備計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-charm/">領主宝石計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-pet/">ペット計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-hero-gear/">英雄装備計算機</a></li></ul>
+        <section data-scoped-calc="training" style="max-width:960px;margin:0 auto;padding:16px;line-height:1.65;overflow-wrap:anywhere"><h1>兵士訓練の時間配分</h1><p>ゲーム内に表示される1回の人数と最終所要時間から、加速時間内に完了する回数と人数を求めます。</p><form><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))"><label style="min-width:0;display:grid;gap:6px">1回の人数<input style="width:100%;min-width:0;padding:10px;border:1px solid #94a3b8;border-radius:8px;font:inherit;box-sizing:border-box" required type="number" inputmode="numeric" step="1" min="1" ></label><label style="min-width:0;display:grid;gap:6px">1回の最終時間（秒）<input style="width:100%;min-width:0;padding:10px;border:1px solid #94a3b8;border-radius:8px;font:inherit;box-sizing:border-box" required type="number" inputmode="numeric" step="1" min="1" ></label><label style="min-width:0;display:grid;gap:6px">加速時間（分）<input style="width:100%;min-width:0;padding:10px;border:1px solid #94a3b8;border-radius:8px;font:inherit;box-sizing:border-box" required type="number" inputmode="numeric" step="1" min="1" ></label></div><button type="submit" style="margin:16px 0;padding:12px 22px;border:0;border-radius:8px;background:#164687;color:white;font-weight:700;cursor:pointer">計算する</button><output aria-live="polite" style="display:block;font-weight:700"></output></form><p>待機列が空で、人数、兵種ランク、バフが同じ場合の計算です。速度ボーナスは再適用しません。残りの秒数ではもう1回分を完了できません。昇格とイベント得点は対象外です。</p><p>更新後はゲーム内の表示を再確認してください。未検証の自動計算と新規保存は停止中です。過去の記録は保持されます。</p></section><h2>関連計算機</h2><ul><li><a href="https://kingshotdata.kr/ja/calc-building/">建物計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-gear/">領主装備計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-charm/">領主宝石計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-pet/">ペット計算機</a></li><li><a href="https://kingshotdata.kr/ja/calc-hero-gear/">英雄装備計算機</a></li></ul>
       </article>
     </div>
 

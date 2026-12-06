@@ -2583,14 +2583,20 @@
           "kind": "related"
         }
       ],
-      "preservedHTML": "\n        <nav aria-label=\"Breadcrumb\"><a href=\"/zh-tw/\">KingshotData</a></nav>\n        <h1>真金</h1>\n        <p>真金是用於真金建築階段與戰爭學院兌換的後期成長資源。</p><h2>重點資訊</h2><dl><dt>分類</dt><dd>後期成長資源</dd><dt>用途</dt><dd>升級符合條件的建築，並支援後期戰爭學院進度。 在建築計算器設定市政廳與前置建築的目標。持有量只計未使用的純金，並與純金粉塵及淬鍊純金分開。</dd><dt>獲取途徑</dt><dd>可從隨王國進度解鎖的活動、商店、禮包與遊戲獎勵取得。</dd></dl><h2>相關資料</h2><p><a href=\"/zh-tw/research/advanced-truegold/\">advanced truegold</a> · <a href=\"/zh-tw/guides/truegold.html\">truegold</a> · <a href=\"/zh-tw/waracademy/\">War Academy</a></p>\n      ",
+      "preservedHTML": "\n        <nav aria-label=\"Breadcrumb\"><a href=\"/zh-tw/\">KingshotData</a></nav>\n        <h1>真金</h1>\n        <p>真金是用於真金建築階段與戰爭學院兌換的後期成長資源。</p><h2>重點資訊</h2><dl><dt>分類</dt><dd>後期成長資源</dd><dt>用途</dt><dd>用於符合條件的建築與戰爭學院成長。真金粉塵和淬鍊真金請分開計算。</dd><dt>獲取途徑</dt><dd>可從隨王國進度解鎖的活動、商店、禮包與遊戲獎勵取得。</dd></dl><h2>相關資料</h2><p><a href=\"/zh-tw/research/advanced-truegold/\">advanced truegold</a> · <a href=\"/zh-tw/guides/truegold.html\">truegold</a> · <a href=\"/zh-tw/waracademy/\">War Academy</a></p>\n      ",
       "generation": null,
       "categoryLabel": "後期成長資源",
       "maxLevel": null,
       "verificationStatus": "legacy_preserved_with_observed_source_tables",
       "calculationEligible": false,
       "officialIdentityConfirmed": true,
-      "sections": [],
+      "sections": [
+        {
+          "id": "item-planning",
+          "append": true,
+          "html": "<section id=\"item-planning\"><h2 id=\"item-planning-title\">使用前先確認</h2><p>先列出市政廳下一階所需的前置建築。每棟只加總目前下一階到目標階的真金欄。若兩個目標共用前置建築，僅計算一次到較高的目標階，最後再扣除未使用的真金。</p></section>"
+        }
+      ],
       "seo": {
         "title": "真金 | KingshotData",
         "description": "真金是用於真金建築階段與戰爭學院兌換的後期成長資源。",
@@ -2706,7 +2712,13 @@
       "verificationStatus": "legacy_preserved_with_observed_source_tables",
       "calculationEligible": false,
       "officialIdentityConfirmed": true,
-      "sections": [],
+      "sections": [
+        {
+          "id": "item-planning",
+          "append": true,
+          "html": "<section id=\"item-planning\"><h2 id=\"item-planning-title\">使用前先確認</h2><p>連續研究時，加總剩餘各階的粉塵費用。先扣除已有的粉塵，再查看目前兌換比例及剩餘次數。要拿去兌換的真金應從建築預算中扣除，以免重複計算。</p></section>"
+        }
+      ],
       "seo": {
         "title": "真金粉塵 | KingshotData",
         "description": "真金粉塵是基礎及進階戰爭學院研究消耗的研究材料。",
@@ -2821,7 +2833,13 @@
       "verificationStatus": "legacy_preserved_with_observed_source_tables",
       "calculationEligible": false,
       "officialIdentityConfirmed": true,
-      "sections": [],
+      "sections": [
+        {
+          "id": "item-planning",
+          "append": true,
+          "html": "<section id=\"item-planning\"><h2 id=\"item-planning-title\">使用前先確認</h2><p>已擁有的英雄不用計入解鎖費用或已完成的階段。加總至目標階段後先扣除該英雄的專屬碎片。確認能否使用通用碎片，再從所有英雄共用的庫存中預留缺額。</p></section>"
+        }
+      ],
       "seo": {
         "title": "神話通用英雄碎片 | KingshotData",
         "description": "可用於提升已擁有之適用神話英雄星級的通用碎片。",
@@ -2923,14 +2941,20 @@
           "calculationState": "blocked_existing"
         }
       ],
-      "preservedHTML": "\n        <nav aria-label=\"Breadcrumb\"><a href=\"/zh-tw/\">KingshotData</a></nav>\n        <h1>鍛造錘</h1>\n        <p>鍛造錘用於金色英雄裝備的精通鍛造。需要城鎮中心20級及金色裝備強化20級，與一般強化經驗值不同。</p><h2>重點資訊</h2><dl><dt>分類</dt><dd>英雄裝備材料</dd><dt>用途</dt><dd>在符合裝備條件後提升英雄裝備的精通鍛造等級。 在英雄裝備計算器選擇精通目標與部位，從總需求扣除持有鐵鎚即可查看不足量。強化經驗值與專屬零件請分開計算。</dd><dt>獲取途徑</dt><dd>可從部分活動、商店、獎勵寶箱與成長里程碑取得。</dd></dl><h2>相關資料</h2><p><a href=\"/zh-tw/events/kingdom-of-power/\">王國之力</a></p>\n      ",
+      "preservedHTML": "\n        <nav aria-label=\"Breadcrumb\"><a href=\"/zh-tw/\">KingshotData</a></nav>\n        <h1>鍛造錘</h1>\n        <p>鍛造錘用於金色英雄裝備的精通鍛造。需要城鎮中心20級及金色裝備強化20級，與一般強化經驗值不同。</p><h2>重點資訊</h2><dl><dt>分類</dt><dd>英雄裝備材料</dd><dt>用途</dt><dd>用於提升符合條件的英雄裝備精通鍛造等級。強化經驗與專屬零件無法代替鍛造錘。</dd><dt>獲取途徑</dt><dd>可從部分活動、商店、獎勵寶箱與成長里程碑取得。</dd></dl><h2>相關資料</h2><p><a href=\"/zh-tw/events/kingdom-of-power/\">王國之力</a></p>\n      ",
       "generation": null,
       "categoryLabel": "英雄裝備材料",
       "maxLevel": null,
       "verificationStatus": "legacy_preserved_with_observed_source_tables",
       "calculationEligible": false,
       "officialIdentityConfirmed": false,
-      "sections": [],
+      "sections": [
+        {
+          "id": "item-planning",
+          "append": true,
+          "html": "<section id=\"item-planning\"><h2 id=\"item-planning-title\">使用前先確認</h2><p>比較兩件裝備時，先分別記下目前的精通鍛造等級和下一階所需的錘數。一般強化等級另計。扣除第一件所需數量後，用剩餘的錘數判斷能否繼續鍛造第二件。</p></section>"
+        }
+      ],
       "seo": {
         "title": "鍛造錘 | KingshotData",
         "description": "鍛造錘用於金色英雄裝備的精通鍛造。需要城鎮中心20級及金色裝備強化20級，與一般強化經驗值不同。",
@@ -3029,7 +3053,13 @@
       "verificationStatus": "legacy_preserved_with_observed_source_tables",
       "calculationEligible": false,
       "officialIdentityConfirmed": false,
-      "sections": [],
+      "sections": [
+        {
+          "id": "item-planning",
+          "append": true,
+          "html": "<section id=\"item-planning\"><h2 id=\"item-planning-title\">使用前先確認</h2><p>先查目標王國的轉入資格和申請期間。用遊戲畫面顯示的需求扣除背包內的轉移券，再決定是否購買。若更換王國或等到下一期，請重新查詢需求。</p></section>"
+        }
+      ],
       "seo": {
         "title": "王國轉移券 | KingshotData",
         "description": "王國轉移券是將符合條件的角色移至其他王國時所需的消耗道具。",

@@ -1,4 +1,24 @@
-Static publishing workflow — BUFFHUB preservation change, 2026-11-19
+Reviewed static release, 2026-12-06
+
+The checked-in root remains the source for main:/ and npm run build. To
+reapply this editorial update, run npm run refresh:reviewed from the root.
+This explicit maintenance command synchronizes the scoped worksheet templates,
+facility notes, calculator discovery, Master comparison, planner links and
+item models with the reviewed HTML. It does not change the publishing baseline.
+Inspect the diff before updating only the hashes of reviewed changes.
+The full legacy generator is a separate, isolated historical comparison.
+Never promote its general-purpose SPA templates over reviewed detail pages.
+
+Run npm test, npm run audit:seo and npm run build. Verify idempotence with
+node scripts/enrich-reference.cjs --check and node scripts/enrich-items.cjs --check.
+All 644 indexed URLs are retained. The prior 95 errors and 71 warnings below
+are resolved, and the current regression budget is zero.
+
+After the scheduled coupon job tests its outputs and checks the allowed paths,
+it synchronizes only the two coupon JSON digests and verifies all protected
+assets before committing. The collection schedule and source rules are unchanged.
+
+Historical record of the BUFFHUB preservation change, 2026-11-19
 
 Authority and deployment
 GitHub Pages publishes main:/, including the existing reviewed HTML and assets.

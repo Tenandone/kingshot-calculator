@@ -345,6 +345,14 @@
             localI18nApply(el, { includeCalc: true });
           } catch(_e){}
 
+          var hub = el.querySelector('#calc-hub .hub-card');
+          if (hub) {
+            var language = (location.pathname.match(/^\/(en|ja|zh-tw)\//) || [null, 'ko'])[1];
+            var planner = document.createElement('a');
+            planner.href = (language === 'ko' ? '' : '/' + language) + '/growth-planner/';
+            planner.textContent = {ko:'성장 플래너 · 건물과 연구의 선행 조건 및 남은 비용',en:'Growth planner · prerequisites and remaining building and research costs',ja:'育成プラン · 建築と研究の前提条件と残りの費用','zh-tw':'成長規劃 · 建築與研究的前置條件及剩餘費用'}[language];
+            hub.appendChild(planner);
+          }
           bindLegacyCalcLinks(el);
           if (typeof setTitle === 'function') setTitle('calcHub.meta.title', '계산기 | KingshotData KR');
           try { window.scrollTo(0, 0); } catch(_){}
@@ -735,6 +743,20 @@ routes['/calc-hero-gear']={title:'KingShot Hero Gear Calculator',render:async fu
  if(typeof window.initHeroGearCalculator!=='function')throw new Error('Hero gear calculator unavailable');
  await window.initHeroGearCalculator({root:'#hero-gear-calculator-root',lang:(window.KD_HUB?window.KD_HUB.lang():'ko')==='zh-tw'?'zh-TW':(window.KD_HUB?window.KD_HUB.lang():'ko')});
 }};
+// Retain the blocked legacy views as a fallback if the scoped module cannot load.
+for (const kind of ['building','training','hero-gear']) {
+  const path = '/calc-' + kind;
+  const fallback = routes[path].render;
+  routes[path].render = async function(el) {
+    const guard = createRenderGuard(el,[path]);
+    if (!window.KD_SCOPED) await loadScriptCandidates(['/js/scoped-calculators.js'],loadScriptOnce);
+    if (!guard.isAlive()) return;
+    if (!window.KD_SCOPED) return fallback(el);
+    window.KD_CALCULATOR_RESULT = null;
+    const locale = location.pathname.match(/^\/(en|ja|zh-tw)\//)?.[1] || 'ko';
+    window.KD_SCOPED.mount(el,kind,locale);
+  };
+}
 return routes;
 };
 })();

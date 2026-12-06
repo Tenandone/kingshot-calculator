@@ -19,11 +19,11 @@
   const p=pathname.replace(/^\/(en|ko|ja|zh-tw)(?=\/)/,'');
   if(!/^\/(hero(?:es)?|buildings?|research|waracademy|pet|masters?|items?|events?|calc-(?:building|charm|gear|hero-gear|pet|training))(?:\/|$)/.test(p)&&!/governor-(?:gear|charm)|hero-gear|mastery/.test(p))return '';
   const lang=pathname.match(/^\/(en|ja|zh-tw)\//)?.[1]||'ko',m=messages[lang];
-  const paused=/^\/calc-(building|hero-gear|training)(?:\/|$)/.test(p);
-  const pausedCopy={ko:'현재 이 계산기는 핵심 수치 검증을 위해 계산과 새 결과 저장을 중단했습니다. 기존 저장값은 저장 당시의 기록입니다.',en:'Calculation and saving new results are paused pending core data verification. Existing saved results are historical snapshots.',ja:'主要データの検証のため計算と新しい結果の保存を停止しています。保存済みの結果は保存時点の記録です。','zh-tw':'核心資料驗證期間暫停計算及儲存新結果。既有儲存結果為當時的紀錄。'};
+  // Scoped calculators carry the verification limits in their own localized worksheet.
+  if (/^\/calc-(building|hero-gear|training)(?:\/|$)/.test(p)) return '';
   const scope=/governor-(gear|charm)|\/calc-(gear|charm)/.test(p)?'gear':/\/buildings|\/calc-building/.test(p)?'building':/\/pet|\/calc-pet/.test(p)?'pet':null;
   const source=scope==='gear'?'https://kingshotwiki.com/governor-gear/governor-gear/':scope==='building'?'https://kingshotwiki.com/buildings/town-center/':'https://kingshotwiki.com/pets/gray-wolf/';
-  return '<aside data-verification-note style="max-width:1100px;margin:16px auto;padding:14px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155"><strong>'+m[0]+'</strong><p style="margin:6px 0 0">'+m[1]+'</p>'+(paused?'<p><strong>'+pausedCopy[lang]+'</strong></p>':'')+(scope?'<p>'+verifiedScope[lang][scope]+' <a href="'+source+'">Kingshot Official Wiki</a></p>':'')+'</aside>';
+  return '<aside data-verification-note style="max-width:1100px;margin:16px auto;padding:14px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155"><strong>'+m[0]+'</strong><p style="margin:6px 0 0">'+m[1]+'</p>'+(scope?'<p>'+verifiedScope[lang][scope]+' <a href="'+source+'">Kingshot Official Wiki</a></p>':'')+'</aside>';
  }
  if(typeof module==='object'&&module.exports){module.exports={html};return;}
  function start(){const markup=html(location.pathname);if(!markup)return;const main=document.getElementById('content')||document.querySelector('main')||document.body;if(!main)return;document.querySelectorAll('[data-verification-note]').forEach(n=>n.remove());main.insertAdjacentHTML('afterbegin',markup);}
