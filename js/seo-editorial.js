@@ -112,7 +112,7 @@
     function initialize() {
       if (ready) return;
       ready = true;observe();status.state = 'loading';
-      request = win.fetch('/data/seo/editorial.json?v='+VERSION,{credentials:'same-origin',cache:'force-cache'})
+      request = win.fetch('/data/seo/editorial.json?v=ks-reviewed-20261206',{credentials:'same-origin',cache:'no-cache'})
         .then(response => {if (!response.ok) throw Error('Editorial metadata unavailable');return response.json();})
         .then(value => {model = readModel(value);status.state = 'ready';status.version = model.version;schedule();return true;})
         .catch(() => {status.state = 'unavailable';return false;});

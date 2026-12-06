@@ -8,7 +8,7 @@
     "generate:routes": "node scripts/review-legacy-generation.js --routes-only",
     "prebuild": "npm run check:buffhub && npm run check:integrity && npm run check:seo",
     "build": "node scripts/build-preserved-site.js",
-    "refresh:reviewed": "node scripts/enrich-reviewed-pages.cjs && node scripts/sync-worksheet-discovery.cjs && node scripts/enrich-reference.cjs && node scripts/enrich-items.cjs",
+    "refresh:reviewed": "node scripts/enrich-reviewed-pages.cjs && node scripts/sync-worksheet-discovery.cjs && node scripts/enrich-reference.cjs && node scripts/enrich-items.cjs && node scripts/compact-detail-descriptions.cjs && node scripts/sync-reviewed-metadata.cjs",
     "sitemap": "node scripts/check-published-integrity.js",
     "coupons:update": "node scripts/coupons/update-coupons.js --write",
     "coupons:check": "node scripts/coupons/update-coupons.js",
