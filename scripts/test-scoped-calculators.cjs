@@ -1,5 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const {building,training,gear,render,languages} = require('../js/scoped-calculators');
 const data = require('../data/buildings-calc.json');
 const records = require('../data/primary-verified-fields.json');
@@ -37,3 +39,51 @@ for(const bad of [0,-1,1.5,Infinity,NaN,null,'',Number.MAX_SAFE_INTEGER+1]) {
 }
 for(const l of languages)for(const k of ['building','training','hero-gear'])assert.match(render(k,l),/<output aria-live="polite"/);
 console.log('Verified '+ranges+' building ranges, missing evidence and invalid inputs, batch and gear arithmetic, four languages.');
+
+async function checkCompletions() {
+  const calls = [];
+  const window = {
+    KD_METRICS: {emit: (name,params) => calls.push([name,{...params}])},
+    KD_PROOF: {field: () => true},
+    fetch: async () => ({ok:true,json:async () => data})
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../js/scoped-calculators'),'utf8'),{window,document:{}});
+  function worksheet(kind,values) {
+    const handlers = {}, output = {};
+    const form = {
+      isConnected:true, querySelector:()=>output, querySelectorAll:()=>values.map(value=>({value})),
+      addEventListener:(type,fn)=>{handlers[type]=fn;}
+    };
+    window.KD_SCOPED.mount({querySelector:()=>form},kind,'ko');
+    return {form,output,edit:handlers.input,submit:()=>handlers.submit({preventDefault(){}})};
+  }
+  for (const [kind,values] of [['building',[0,1,3]],['training',[100,150,6]],['hero-gear',[8,3,6]]]) {
+    const sheet = worksheet(kind,values);
+    await sheet.submit();
+    assert.deepEqual(calls.splice(0),[['calculator_complete',{calculator:kind}]]);
+    values[1] = 0;
+    sheet.edit();
+    await sheet.submit();
+    assert.deepEqual(calls,[]);
+  }
+  const sheet = worksheet('building',[0,1,3]);
+  const stale = sheet.submit();
+  sheet.edit();
+  await stale;
+  assert.deepEqual(calls,[]);
+  await Promise.all([sheet.submit(),sheet.submit()]);
+  assert.deepEqual(calls.splice(0),[['calculator_complete',{calculator:'building'}]]);
+  const left = sheet.submit();
+  sheet.form.isConnected=false;
+  await left;
+  sheet.form.isConnected=true;
+  window.fetch = async () => { throw Error('offline'); };
+  await sheet.submit();
+  assert.deepEqual(calls,[]);
+  delete window.KD_METRICS;
+  const offline = worksheet('hero-gear',[8,3,6]);
+  await offline.submit();
+  assert.match(offline.output.textContent,/24/);
+  console.log('Verified type-only completion once per successful result, no invalid, stale, disconnected or failed fetch events, and metrics-free operation.');
+}
+checkCompletions().catch(error=>{console.error(error);process.exitCode=1;});

@@ -89,6 +89,7 @@
       if (token!==seq || !form.isConnected) return;
       const names = copy[kind][n][4].split('|');
       out.textContent = result ? result.map((v,i)=>names[i]+' '+v.toLocaleString(lang)).join(' · ') : ui[n][1];
+      if (result) root.KD_METRICS?.emit('calculator_complete',{calculator:kind});
     });
     document.title = copy[kind][n][0]+' | KingshotData';
   }
