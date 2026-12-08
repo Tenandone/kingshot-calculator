@@ -128,13 +128,46 @@ for(const consent of [null,false]){
  assert.equal(t.root.KD_METRICS.emit(t.analytics.eventName,{placement:'about'}),false,'storage is rechecked at send time');
  t.root.dispatchEvent({type:'storage',key:CONSENT_KEY});t.flush();
  assert.equal(t.events().length,0);
+ const change=Array.from(t.root.dataLayer).filter(e=>e[0]==='consent').at(-1);
+ assert.equal(change[1],'update');
+ assert.equal(change[2].analytics_storage,'denied','the loaded tag must also receive cross-tab withdrawal');
+}
+{
+ const t=setup();
+ t.choose(false);
+ assert.equal(t.root.dataLayer,undefined,'denial must not initialize a tag');
+ t.choose(true);t.load();t.choose(false);
+ const decisions=()=>Array.from(t.root.dataLayer).filter(e=>e[0]==='consent').map(e=>e[2].analytics_storage);
+ assert.deepEqual(decisions(),['granted','denied']);
+ const before=t.root.dataLayer.length;
+ t.root.gtag('event','page_view');
+ assert.equal(t.root.dataLayer.length,before,'event gate remains closed after withdrawal');
+ t.choose(true);t.choose(true);
+ assert.deepEqual(decisions(),['granted','denied','granted']);
+ assert.equal(t.scripts().length,1);
 }
 {
  const t=setup({consent:true});
  t.root.KD_METRICS.emit(t.analytics.eventName,{placement:'about'});
- t.scripts()[0].onerror();
+ const failed=t.scripts()[0];
+ failed.remove=()=>{const children=failed.parentNode.children;children.splice(children.indexOf(failed),1);};
+ failed.onerror();
  assert.equal(t.root.KD_METRICS.emit(t.analytics.eventName,{placement:'about'}),false);
  assert.equal(t.events().length,0,'failed transport must not send the queue');
+ t.root.dispatchEvent({type:'storage',key:CONSENT_KEY});t.flush();
+ assert.equal(t.scripts().length,0,'no automatic retry on storage or route changes');
+ t.choose(false);t.choose(true);t.choose(true);
+ assert.equal(t.scripts().length,1,'one retry on explicit opt-in');
+ assert.equal(t.scripts()[0].src,failed.src);
+ t.load();
+ assert.equal(t.root.KD_PRIVACY.canSend(),true);
+ assert.equal(Array.from(t.root.dataLayer).filter(e=>e[0]==='config').length,1);
+ assert.equal(t.events().length,0,'no replay of events discarded when the load failed');
+}
+{
+ const slot=fs.readFileSync(path.join(ROOT,'slot/index.html'),'utf8');
+ assert.doesNotMatch(slot,/gtag\s*\(\s*['"]config['"]|googletagmanager\.com\/gtag\/js/,'slot uses only the shared, consent-controlled tag');
+ assert.equal((slot.match(/\/js\/privacy-controls\.js/g)||[]).length,1);
 }
 {
  const t=setup({consent:true,hostname:'localhost'});

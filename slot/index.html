@@ -50,12 +50,14 @@
         radial-gradient(circle at 100% 0%, rgba(199,181,255,.34), transparent 24%),
         linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 46%, var(--bg3) 100%);
       min-height:100vh;
+      /* Reserve space for the fixed controls below the consent UI, too. */
+      padding-bottom:calc(var(--bottom-bar-h) + 5rem + env(safe-area-inset-bottom));
     }
 
     .app{
       width:min(1240px, calc(100% - 20px));
       margin:0 auto;
-      padding:14px 0 calc(var(--bottom-bar-h) + 24px);
+      padding:14px 0 0;
       position:relative;
       transform-origin:center center;
     }
@@ -1013,15 +1015,6 @@
       }
     }
   </style>
-
-  <!-- Google tag (gtag.js) -->
-
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-Z2MJ6TXZHK');
-  </script>
 
 <script src="/js/canonical-links.js?v=2026100621" defer></script>
 <script defer src="/js/image-system.js?v=2026100621"></script>

@@ -16,13 +16,32 @@
  function send(name,params){if(!canRecord())return false;const event=root.KD_METRICS?.clean(name,params);if(!event)return false;const data={...event.params,...context(),send_to:id};if(!transportReady){if(['page_view','detail_view','planner_enter'].includes(event.name))return false;if(pending.length>=32)return false;pending.push({name:event.name,data});return true;}root.gtag('event',event.name,data);return true;}
  function status(){return{provider:'ga4',measurementId:id,configured:true,consent:allowed()?'allowed':choice?'declined':'unset',enabled:canSend(),reason:!STREAM_PRIVACY_VERIFIED?'stream_privacy_unverified':!production()?'nonproduction':!allowed()?'consent_required':transportReady?'ready':loadFailed?'load_failed':'loading'};}
  function notify(){root.dispatchEvent(new CustomEvent('kd:analytics-consent'));}
- function apply(value){
+ // Consent updates must still reach an initialized tag after the event gate
+ // closes. This private path accepts no measurement events.
+ function analyticsConsent(action,state){
+  function command(){root.dataLayer.push(arguments);}
+  command('consent',action,{analytics_storage:state,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ }
+ function apply(value,explicit=false){
+  const wasEnabled=root.__gaLoaded&&!root['ga-disable-'+id];
   choice=value;const enabled=STREAM_PRIVACY_VERIFIED&&production()&&allowed();root['ga-disable-'+id]=!enabled;
-  if(!enabled){transportReady=false;pending=[];return;}
-  if(root.__gaLoaded){transportReady=loaded;root.gtag?.('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});return;}
-  root.__gaLoaded=true;root.dataLayer=root.dataLayer||[];root.gtag=function(){if(allowed()&&!root['ga-disable-'+id])root.dataLayer.push(arguments);};
-  root.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});root.gtag('js',new Date());root.gtag('config',id,{...context(),send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,url_passthrough:false});
-  const s=root.document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;s.referrerPolicy='no-referrer';s.onload=()=>{loaded=true;transportReady=allowed()&&!root['ga-disable-'+id];const batch=pending;pending=[];if(transportReady){for(const event of batch){if(!canSend())break;root.gtag('event',event.name,event.data);}notify();}};s.onerror=()=>{loadFailed=true;transportReady=false;pending=[];};root.document.head.appendChild(s);
+  if(!enabled){
+   transportReady=false;pending=[];
+   if(wasEnabled)analyticsConsent('update','denied');
+   return;
+  }
+  if(root.__gaLoaded){
+   transportReady=loaded;
+   if(!wasEnabled)analyticsConsent('update','granted');
+   // A failed load can be retried only by an explicit Allow action. Keep
+   // the one existing configuration and use the same URL and permissions.
+   if(!loadFailed||!explicit)return;
+  }else{
+   root.__gaLoaded=true;root.dataLayer=root.dataLayer||[];root.gtag=function(){if(allowed()&&!root['ga-disable-'+id])root.dataLayer.push(arguments);};
+   analyticsConsent('default','granted');root.gtag('js',new Date());root.gtag('config',id,{...context(),send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,url_passthrough:false});
+  }
+  loadFailed=false;
+  const s=root.document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;s.referrerPolicy='no-referrer';s.onload=()=>{loaded=true;transportReady=allowed()&&!root['ga-disable-'+id];const batch=pending;pending=[];if(transportReady){for(const event of batch){if(!canSend())break;root.gtag('event',event.name,event.data);}notify();}};s.onerror=()=>{loadFailed=true;transportReady=false;pending=[];s.remove?.();};root.document.head.appendChild(s);
  }
  // Google supplies the revocation link on eligible pages. An excluded page
  // has no AdSense runtime; leave that document before consulting the CMP.
@@ -84,7 +103,7 @@
   panel=doc.createElement('section');panel.className='kd-privacy-banner';panel.innerHTML='<p data-privacy-description></p>'+(!STREAM_PRIVACY_VERIFIED?'<p class="kd-privacy-note"></p>':'')+'<button type="button" data-allow></button><button type="button" data-decline></button>';const main=doc.querySelector('main');
   if(main?.before)main.before(panel);else doc.body.appendChild(panel);
   setting=doc.createElement('button');setting.type='button';setting.className='kd-privacy-settings';(doc.querySelector('footer')||doc.body).appendChild(setting);refreshLocale();setting.onclick=()=>{refreshLocale();setting.before?.(panel);panel.hidden=false;panel.querySelector('button').focus();};
-  function choose(allow){const value={necessary:true,analytics:allow,ads:false};try{root.localStorage.setItem(key,JSON.stringify(value));}catch(_){}apply(value);panel.hidden=true;setting.focus({preventScroll:true});notify();}
+  function choose(allow){const value={necessary:true,analytics:allow,ads:false};try{root.localStorage.setItem(key,JSON.stringify(value));}catch(_){}apply(value,true);panel.hidden=true;setting.focus({preventScroll:true});notify();}
   panel.querySelector('[data-allow]').onclick=()=>choose(true);panel.querySelector('[data-decline]').onclick=()=>choose(false);const saved=read();panel.hidden=!!saved;apply(saved);googleSettings();
  }
  root.KD_PRIVACY={canRecord,canSend,send,status,refreshLocale,version:'ks-ui12-20261012'};
