@@ -1267,6 +1267,7 @@
     }
 
     function resetOutputs() {
+      window.dispatchEvent(new CustomEvent('kd:calculator-reset',{detail:{calculator:'gear'}}));
       const sat = document.getElementById('gc-sat');
       const thr = document.getElementById('gc-thr');
       const sk = document.getElementById('gc-sk');
@@ -1698,4 +1699,4 @@
   };
 
   window.initGearCalculator = initGearCalculator;
-})(); 
+})();

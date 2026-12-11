@@ -12,6 +12,7 @@ const tests = [
   'scripts/test-reviewed-metadata.cjs',
   'scripts/test-primary-costs.js',
   'scripts/test-calculator-route-guard.js',
+  'scripts/test-calculator-sponsor-state.cjs',
   'scripts/test-operator-profile.js',
   'scripts/test-operator-metrics.js',
   'scripts/test-buffhub-metrics-prep.js',

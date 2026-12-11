@@ -157,7 +157,7 @@
  let finish;
  root.__kdSponsorReady = new Promise(resolve => { finish = resolve; });
  const script = root.document.createElement('script');
- script.src = '/js/sponsors.js?v=buffhub-20261119-v2';
+ script.src = '/js/sponsors.js?v=buffhub-20261211-v3';
  script.async = true;
  script.onload = () => { Promise.resolve(root.KD_SPONSORS?.ready).then(() => finish(true), () => finish(false)); };
  script.onerror = () => { root.__kdSponsorLoading = false; finish(false); };

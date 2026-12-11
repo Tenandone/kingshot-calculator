@@ -49,22 +49,25 @@ async function checkCompletions() {
   };
   vm.runInNewContext(fs.readFileSync(require.resolve('../js/scoped-calculators'),'utf8'),{window,document:{}});
   function worksheet(kind,values) {
-    const handlers = {}, output = {};
+    const handlers = {}, output = {dataset:{}};
     const form = {
       isConnected:true, querySelector:()=>output, querySelectorAll:()=>values.map(value=>({value})),
       addEventListener:(type,fn)=>{handlers[type]=fn;}
     };
     window.KD_SCOPED.mount({querySelector:()=>form},kind,'ko');
-    return {form,output,edit:handlers.input,submit:()=>handlers.submit({preventDefault(){}})};
+    return {form,output,edit:handlers.input,reset:handlers.reset,submit:(isTrusted=true)=>handlers.submit({isTrusted,preventDefault(){}})};
   }
   for (const [kind,values] of [['building',[0,1,3]],['training',[100,150,6]],['hero-gear',[8,3,6]]]) {
     const sheet = worksheet(kind,values);
     await sheet.submit();
     assert.deepEqual(calls.splice(0),[['calculator_complete',{calculator:kind}]]);
+    if(kind==='training')assert.equal(sheet.output.dataset.kdCalculatorResult,undefined,'Time-budget worksheet has no sponsor result');
+    else assert.equal(sheet.output.dataset.kdCalculatorValid,'true');
     values[1] = 0;
     sheet.edit();
     await sheet.submit();
     assert.deepEqual(calls,[]);
+    if(kind!=='training')assert.equal(sheet.output.dataset.kdCalculatorValid,'false');
   }
   const sheet = worksheet('building',[0,1,3]);
   const stale = sheet.submit();
@@ -84,6 +87,17 @@ async function checkCompletions() {
   const offline = worksheet('hero-gear',[8,3,6]);
   await offline.submit();
   assert.match(offline.output.textContent,/24/);
+  assert.equal(offline.output.dataset.kdCalculatorShortage,'true');
+  offline.reset();
+  assert.equal(offline.output.dataset.kdCalculatorValid,'false');
+  await offline.submit(false);
+  assert.equal(offline.output.dataset.kdCalculatorValid,'false','Untrusted programmatic calculation does not reveal a sponsor');
+  const covered = worksheet('hero-gear',[8,3,24]);
+  await covered.submit();
+  assert.equal(covered.output.dataset.kdCalculatorShortage,'false','Sufficient inventory suppresses a sponsor');
+  const buildingSheet = worksheet('building',[0,1,3]);
+  await buildingSheet.submit();
+  assert.equal(buildingSheet.output.dataset.kdCalculatorValid,'false','Failed data load cannot reveal a sponsor');
   console.log('Verified type-only completion once per successful result, no invalid, stale, disconnected or failed fetch events, and metrics-free operation.');
 }
 checkCompletions().catch(error=>{console.error(error);process.exitCode=1;});

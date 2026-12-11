@@ -510,6 +510,7 @@
   }
 
   function resetOutputs() {
+    window.dispatchEvent(new CustomEvent('kd:calculator-reset',{detail:{calculator:'pet'}}));
     S_els('pc-need-food').textContent = '0';
     S_els('pc-need-notebook').textContent = '0';
     S_els('pc-need-supplement').textContent = '0';

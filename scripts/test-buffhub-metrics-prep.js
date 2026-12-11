@@ -9,7 +9,7 @@ const ROOT=path.join(__dirname,'..');
 const sources=Object.fromEntries(['operator-profile-config','hub-metrics','privacy-controls'].map(name=>[name,fs.readFileSync(path.join(ROOT,'js',name+'.js'),'utf8')]));
 const KEY='KSD_CONSENT_V1',NAMES=['sponsor_impression','sponsor_click'];
 const LOCALES=['ko','zh-tw','ja','en'];
-const PLACEMENTS=['guide_after_intro','content_after_intro','content_end','calculator_result'];
+const PLACEMENTS=['guide_after_intro','guide_content','content_after_intro','content_end','calculator_result','home_hero','home_giftcode','header_topup','mobile_menu_topup'];
 const copy=value=>JSON.parse(JSON.stringify(value));
 const guide=locale=>'/'+locale+'/guides/kingshot-bearhunt.html';
 const dimensions=(locale='ko',placement='guide_after_intro',page=guide(locale))=>({campaign_id:'buffhub-kingshot',creative_id:'buffhub-'+locale+'-v1',placement_id:placement,page_path:page});
@@ -17,6 +17,7 @@ const dimensions=(locale='ko',placement='guide_after_intro',page=guide(locale))=
 // of its approval logic. The actual runtime has independent lifecycle tests.
 const contexts=new Map(LOCALES.flatMap(locale=>[guide(locale),'/'+locale+'/guides/kingshot-f2p-guide.html'].map(page=>[page,Object.fromEntries(PLACEMENTS.map(placement=>[placement,Object.freeze({...dimensions(locale,placement,page),language:locale})]))])));
 contexts.set('/heroes/',Object.fromEntries(PLACEMENTS.map(placement=>[placement,Object.freeze({...dimensions('ko',placement,'/heroes/'),language:'ko'})])));
+for(const locale of LOCALES)for(const page of [(locale==='ko'?'/':'/'+locale+'/'),(locale==='ko'?'/':'/'+locale+'/')+'calc-charm/'])contexts.set(page,Object.fromEntries(PLACEMENTS.map(placement=>[placement,Object.freeze({...dimensions(locale,placement,page),language:locale})])));
 
 function target(){
  const listeners=new Map();
@@ -76,7 +77,7 @@ let matrixCases=0;
 for(const locale of LOCALES)for(const placement of PLACEMENTS)for(const name of NAMES){
  const t=setup({consent:true,pathname:guide(locale)}),approved=dimensions(locale,placement);
  const input={...approved,language:'private-language',page_type:'private-type',page_location:'https://private.example/',url:'https://private.example/',href:'private-href',label:'private-label',user_id:'private-id',game_id:'private-game-id',search_term:'private-search',value:999,currency:'PRIVATE'};
- const expected={name,params:{language:locale,page_type:'other',...approved}};
+ const expected={name,params:{language:locale,page_type:'guide',...approved}};
  assert.deepEqual(copy(t.root.KD_METRICS.clean(name,input)),expected);
  assert.deepEqual(copy(t.root.KD_METRICS.clean(name,expected.params)),expected,'sanitization must be idempotent');
  t.load();
@@ -88,6 +89,14 @@ for(const locale of LOCALES)for(const placement of PLACEMENTS)for(const name of 
  assert.equal(t.root.KD_PRIVACY.send(name,input),true,'direct privacy calls sanitize the same event');
  assert.equal(t.events().length,2);
  matrixCases++;
+}
+
+// New home/result dimensions stay separate from the historic page-view buckets.
+for(const locale of LOCALES)for(const [suffix,type,placements] of [['','home',['home_hero','home_giftcode','header_topup','mobile_menu_topup']],['calc-charm/','calculator',['calculator_result','header_topup','mobile_menu_topup']]]){
+ const pathname=(locale==='ko'?'/':'/'+locale+'/')+suffix,t=setup({consent:true,pathname});t.load();
+ for(const placement of placements){assert.equal(t.emit('sponsor_click',dimensions(locale,placement,pathname)),true);assert.equal(t.events().at(-1)[2].page_type,type);}
+ assert.equal(t.root.KD_METRICS.pageType(),type==='calculator'?'other':'home','general page-view categories remain unchanged');
+ assert(!JSON.stringify(t.root.dataLayer).includes('private'));
 }
 
 for(const name of NAMES){

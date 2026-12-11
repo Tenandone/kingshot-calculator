@@ -28,7 +28,9 @@
     "preview:buffhub": "node scripts/preview-buffhub.cjs --test-campaign",
     "preview:static": "node scripts/preview-publishing.js",
     "test": "node scripts/test-local.cjs",
-    "check:syntax": "node --check js/sponsors.js && node --check js/hub.js && node --check js/hub-metrics.js && node --check js/guide-reader.js"
+    "check:syntax": "node --check js/sponsors.js && node --check js/hub.js && node --check js/hub-metrics.js && node --check js/guide-reader.js",
+    "test:buffhub:browser": "node scripts/test-buffhub-browser.cjs",
+    "test:buffhub:calculators:browser": "node scripts/test-buffhub-calculators-browser.cjs"
   },
   "repository": {
     "type": "git",

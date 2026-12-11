@@ -121,6 +121,14 @@
     return 0;
   }
   let refreshing = false;
+  // Empty anchors carry no layout. The campaign owns eligibility, copy and links.
+  function sponsorAnchor(host, placement) {
+    if (!host || host.querySelector('[data-kd-sponsor-anchor="'+placement+'"]')) return;
+    const anchor = doc.createElement('span');
+    anchor.dataset.kdSponsorAnchor = placement;
+    anchor.style.display = 'contents';
+    host.append(anchor);
+  }
   function refreshChrome() {
     if (!doc.body || refreshing) return;
     refreshing = true;
@@ -144,6 +152,8 @@
           shared.querySelector('button').textContent=words[10];
           const links=shared.querySelector('#ks-navigation-links'); links.replaceChildren();
           targets.forEach((href,i)=>{if(i===6)return;const a=doc.createElement('a');a.href=href;a.textContent=words[i];if(currentCategory(location.pathname)===i)a.setAttribute('aria-current','page');links.append(a);});
+          sponsorAnchor(links, 'header_topup');
+          sponsorAnchor(links, 'mobile_menu_topup');
           const languages=shared.querySelector('.ks-nav-languages');languages.replaceChildren();
           for(const alt of doc.querySelectorAll('head link[rel="alternate"][hreflang]:not([hreflang="x-default"])')){
             const lang=alt.hreflang.toLowerCase(),a=doc.createElement('a'),u=new URL(alt.href);a.href=u.pathname+u.search;a.textContent=lang==='zh-tw'?'繁中':lang.toUpperCase();a.hreflang=alt.hreflang;a.dataset.routerIgnore='true';if(lang===l)a.setAttribute('aria-current','page');languages.append(a);
@@ -160,8 +170,9 @@
           if(host.dataset.ksMenuLocale!==l){
             host.dataset.ksMenuLocale=l;host.replaceChildren();
             targets.forEach((href,i)=>{if(i===6)return;const a=doc.createElement('a');a.href=href;a.textContent=words[i];a.dataset.link='';host.append(a);});
+            sponsorAnchor(host, host === menu ? 'header_topup' : 'mobile_menu_topup');
           }
-          host.querySelectorAll('a').forEach(a=>{const p=new URL(a.href).pathname; if(currentCategory(p)===currentCategory(location.pathname))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+          host.querySelectorAll('a').forEach(a=>{if(a.closest('[data-kd-sponsor]'))return;const p=new URL(a.href).pathname; if(currentCategory(p)===currentCategory(location.pathname))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
         }
       }
     } finally { refreshing=false; }

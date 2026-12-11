@@ -32,3 +32,195 @@
   .kd-sponsor { color: #cbd5e1; }
   .kd-sponsor__mobile { background: #1e293b; color: #f8fafc; }
 }
+
+/* Text placements share the site's quiet forest/lime palette. The complete
+   message remains readable without remote artwork, custom fonts or animation. */
+.kd-sponsor.kd-sponsor--compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 4px;
+  max-width: none;
+  margin: 20px 0;
+  padding: 18px 20px;
+  border: 1px solid #d4dec7;
+  border-radius: 8px;
+  background: #f0f5e6;
+  color: #182e28;
+  font-family: var(--ks-font, system-ui, sans-serif);
+}
+.kd-sponsor--compact .kd-sponsor__label {
+  grid-column: 1;
+  margin: 0;
+  color: #57664d;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .025em;
+  line-height: 1.5;
+}
+.kd-sponsor--compact .kd-sponsor__body { grid-column: 1; min-width: 0; }
+.kd-sponsor--compact .kd-sponsor__title {
+  display: block;
+  margin: 0;
+  color: #182e28;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.kd-sponsor--compact .kd-sponsor__description,
+body.ks-design .ks-editorial .kd-sponsor--compact .kd-sponsor__description {
+  display: block;
+  margin: 5px 0 0;
+  color: #52614a;
+  font-size: 13px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.kd-sponsor--compact a.kd-sponsor__cta {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid #173e31;
+  border-radius: 5px !important;
+  background: #173e31 !important;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.kd-sponsor--compact a.kd-sponsor__cta:hover { background: #254e3b !important; color: #fff !important; }
+.kd-sponsor--compact a.kd-sponsor__cta:focus-visible { outline: 3px solid #6d9944; outline-offset: 4px; }
+.kd-sponsor.kd-sponsor--home_hero {
+  margin: 14px 0 0;
+  padding: 13px 15px;
+  column-gap: 14px;
+  border-color: #d6ed8966;
+  background: #edf4dd;
+}
+.kd-sponsor--home_hero .kd-sponsor__title { font-size: 16px; }
+.kd-sponsor--home_hero .kd-sponsor__description { font-size: 12px; }
+.kd-sponsor--home_hero a.kd-sponsor__cta { max-width: 170px; padding-inline: 12px; }
+.kd-sponsor.kd-sponsor--home_giftcode {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  margin: 17px 0 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid #c9d5bb;
+  border-radius: 0;
+  background: transparent;
+}
+.kd-sponsor--home_giftcode .kd-sponsor__title { font-size: 16px; }
+.kd-sponsor--home_giftcode a.kd-sponsor__cta {
+  grid-column: 1;
+  grid-row: auto;
+  justify-self: start;
+  justify-content: flex-start;
+  margin-top: 3px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #173e31 !important;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.kd-sponsor--home_giftcode a.kd-sponsor__cta:hover { color: #315a32 !important; background: transparent !important; }
+
+/* Menu placements never take space from primary navigation on narrow screens. */
+.kd-sponsor.kd-sponsor--header_topup,
+.kd-sponsor.kd-sponsor--mobile_menu_topup { display: none; }
+.kd-sponsor--header_topup .kd-sponsor__body,
+.kd-sponsor--mobile_menu_topup .kd-sponsor__body { display: none; }
+@media (min-width: 1280px) {
+  .kd-sponsor.kd-sponsor--header_topup {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .kd-sponsor--header_topup .kd-sponsor__label { font-size: 9px; line-height: 12px; }
+  body.ks-design :is(#primaryNav, #ks-navigation-links) .kd-sponsor--header_topup a.kd-sponsor__cta {
+    display: inline-flex;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d6dfc7;
+    border-radius: 5px !important;
+    background: #edf4dd !important;
+    color: #173e31 !important;
+    font-size: 12px;
+    font-weight: 750;
+  }
+}
+@media (max-width: 900px) {
+  .kd-sponsor.kd-sponsor--mobile_menu_topup {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 10px 0 0;
+    padding: 14px 12px;
+    border: 1px solid #d4dec7;
+    background: #edf4dd;
+  }
+  .kd-sponsor--mobile_menu_topup .kd-sponsor__label { margin-bottom: 3px; }
+  body.ks-design :is(#mobileDrawer, #ks-navigation-links) .kd-sponsor--mobile_menu_topup a.kd-sponsor__cta {
+    display: flex;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 44px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent !important;
+    color: #173e31 !important;
+    font-size: 15px;
+    font-weight: 750;
+  }
+  .ks-site-nav:not(.is-open) .kd-sponsor--mobile_menu_topup { display: none; }
+}
+@media (max-width: 600px) {
+  .kd-sponsor.kd-sponsor--compact { column-gap: 12px; padding: 14px; }
+  .kd-sponsor.kd-sponsor--home_hero { margin-top: 10px; padding: 11px 12px; }
+  .kd-sponsor--home_hero .kd-sponsor__title { font-size: 15px; }
+  .kd-sponsor--home_hero .kd-sponsor__description,
+  body.ks-design .ks-editorial .kd-sponsor--home_hero .kd-sponsor__description { margin-top: 3px; font-size: 11px; line-height: 1.5; }
+  .kd-sponsor--home_hero a.kd-sponsor__cta { max-width: 112px; padding: 9px; font-size: 12px; }
+  .kd-sponsor.kd-sponsor--home_giftcode { padding: 16px 0 0; }
+  .kd-sponsor.kd-sponsor--calculator_result { grid-template-columns: minmax(0, 1fr); }
+  .kd-sponsor--calculator_result a.kd-sponsor__cta { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 7px; }
+}
+@media (max-width: 370px) {
+  .kd-sponsor.kd-sponsor--home_hero { row-gap: 3px; padding-block: 10px; }
+  .kd-sponsor--home_hero .kd-sponsor__body { display: contents; }
+  .kd-sponsor--home_hero .kd-sponsor__title { grid-column: 1; }
+  .kd-sponsor--home_hero .kd-sponsor__description,
+  body.ks-design .ks-editorial .kd-sponsor--home_hero .kd-sponsor__description {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    line-height: 1.45;
+  }
+}

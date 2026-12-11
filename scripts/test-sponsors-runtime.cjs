@@ -86,12 +86,14 @@ async function setup(options = {}) {
     }
     now = end; await settle();
   }
-  const slot = () => document.querySelector('[data-kd-sponsor="buffhub-kingshot"]');
+  const slot = placement => document.querySelector('[data-kd-sponsor="buffhub-kingshot"]' + (placement ? '[data-sponsor-placement="' + placement + '"]' : ''));
   const events = () => Array.from(root.dataLayer || [], args => Array.from(args)).filter(args => args[0] === 'event' && ['sponsor_impression','sponsor_click'].includes(args[1]));
   const transport = async () => { const script = [...document.head.querySelectorAll('script')].find(node => node.src.startsWith('https://www.googletagmanager.com/gtag/js')); assert(script, 'expected the simulated consent-approved transport'); script.onload(); await settle(); };
   const imageLoad = async () => { const img = slot()?.querySelector('img'); assert(img, 'a mounted banner image is required'); Object.defineProperty(img, 'naturalWidth', {value: 728, configurable: true}); Object.defineProperty(img, 'complete', {value: true, configurable: true}); img.onload(); await settle(); };
-  const visibility = async (ratio = 1, isIntersecting = true) => { const current = slot(); assert(current, 'a mounted slot is required'); for (const observer of intersections) if (observer.active && observer.targets.has(current)) observer.callback([{target: current, isIntersecting, intersectionRatio: ratio}]); await settle(); };
-  const dispatchClick = ({button = 0, type = 'click', prevented = false, anchor = slot()?.querySelector('a')} = {}) => { assert(anchor); const event = new domWindow.Event(type, {bubbles: true, cancelable: true}); Object.defineProperty(event, 'button', {value: button}); if (prevented) event.preventDefault(); anchor.dispatchEvent(event); return event; };
+  const visibility = async (ratio = 1, isIntersecting = true, placement) => { const current = slot(placement); assert(current, 'a mounted slot is required'); for (const observer of intersections) if (observer.active && observer.targets.has(current)) observer.callback([{target: current, isIntersecting, intersectionRatio: ratio}]); await settle(); };
+  // This DOM-only harness marks trusted pointer intent explicitly. Real browser
+  // tests use native input; dispatchEvent/.click must never create ad statistics.
+  const dispatchClick = ({button = 0, type = 'click', prevented = false, trusted = true, anchor = slot()?.querySelector('a')} = {}) => { assert(anchor); const event = new domWindow.Event(type, {bubbles: true, cancelable: true}); Object.defineProperty(event, 'button', {value: button}); Object.defineProperty(event, 'isTrusted', {value: trusted}); if (prevented) event.preventDefault(); anchor.dispatchEvent(event); return event; };
   const click = async options => { const event = dispatchClick(options); await settle(); return event; };
   const consent = async value => { const panel = document.querySelector('.kd-privacy-banner'); panel.querySelector(value ? '[data-allow]' : '[data-decline]').onclick(); await settle(); };
   async function navigate(next, {replace = true, notify = true, canonical = next} = {}) {
@@ -119,11 +121,12 @@ const check = (value, message) => { assertions++; assert(value, message); };
     check(!t.document.querySelector('link[data-kd-sponsor-style]'), 'disabled campaigns do not load sponsor CSS');
     check(t.root.KD_SPONSORS.measurementContext('guide_after_intro') === null, 'disabled campaigns cannot be measured');
     check(t.intersections.length === 0 && t.mutations.length === 0, 'disabled campaigns have no body observers');
-    check(t.requests.length === 1, 'disabled campaigns fetch once without a recurring timer');
+    check(t.requests.length === 1, 'disabled campaigns initially fetch only the local configuration');
     let prepared = 'pending'; t.root.KD_SPONSORS.ready.then(value => { prepared = value; }); await t.settle();
     assert.equal(prepared, false, 'disabled preparation resolves without requesting CSS');
     assert.equal(t.root.KD_SPONSORS.mountSync(), false, 'disabled synchronous mounting remains a no-op');
-    await t.advance(120000); check(t.requests.length === 1, 'disabled campaign stays idle'); t.close();
+    await t.advance(120000); check(t.requests.length === 3, 'disabled campaigns refresh configuration every 60 seconds to support reactivation');
+    check(!t.slot() && !t.document.querySelector('link[data-kd-sponsor-style]'), 'disabled refreshes never request advertising assets'); t.close();
   }
   // Initial preparation must not depend on reader mounting: the reader waits for
   // it while keeping the original document visible. The final insertion is sync.
@@ -238,6 +241,12 @@ const check = (value, message) => { assertions++; assert(value, message); };
     assert(t.slot(), 'privacy choice must not remove a valid nonpersonal advertisement');
     assert.equal(t.events().length, 0); assert(!t.document.querySelector('script[src^="https://www.googletagmanager.com"]')); t.close();
   }
+  for (const options of [{type: 'click', button: 0}, {type: 'auxclick', button: 1}]) {
+    const t = await setup(); await t.imageLoad(); await t.transport();
+    await t.click({...options, trusted: false});
+    assert.equal(t.events().length, 0, 'synthetic/programmatic clicks cannot become advertiser statistics');
+    await t.click(options); assert.equal(t.events().length, 1, 'trusted user intent remains measurable'); t.close();
+  }
   {
     const t = await setup(); await t.imageLoad(); await t.transport();
     const originalText = t.document.querySelector('#details').textContent, originalContents = t.document.querySelector('#contents').outerHTML;
@@ -309,7 +318,7 @@ const check = (value, message) => { assertions++; assert(value, message); };
     await t.reload(changed); check(t.slot() !== before, 'same-ID creative text changes replace the rendered view');
     assert.equal(t.slot().querySelector('img').alt, changed.creatives.ko.alt);
     assert.equal(t.slot().querySelector('.kd-sponsor__mobile strong').textContent, changed.creatives.ko.mobileText);
-    assert.equal(t.slot().querySelector('.kd-sponsor__action').textContent, changed.creatives.ko.action);
+    assert.equal(t.slot().querySelector('.kd-sponsor__action').textContent, changed.creatives.ko.action + ' ↗');
     assert.equal(t.root.KD_SPONSORS.measurementContext('guide_after_intro'), null);
     oldImage.onload(); check(t.root.KD_SPONSORS.measurementContext('guide_after_intro') === null, 'an old image load cannot mark its replacement ready');
     await t.imageLoad(); check(!!t.root.KD_SPONSORS.measurementContext('guide_after_intro'), 'replacement artwork becomes measurable only when loaded'); t.close();
@@ -334,5 +343,61 @@ const check = (value, message) => { assertions++; assert(value, message); };
   {
     const t = await setup({noIntersectionObserver: true}); await t.imageLoad(); await t.transport(); await t.advance(2000); assert.equal(t.events().length, 0, 'unsupported visibility APIs do not guess impressions'); await t.click(); assert.equal(t.events().length, 1, 'click tracking does not require visibility observation'); t.close();
   }
-  console.log('Sponsor runtime integration passed: 4 real locale guides; manual enable/disable and allowlist without expiry; CSS and image readiness; SPA/replacement/back; deduplication; stale fetches; failures; continuous viewability; real metrics and consent/queue/privacy gates (' + assertions + ' named checks plus payload and lifecycle assertions). No network requests were made.');
+  // Every home surface is independently measurable, localizable and switchable.
+  // Navigation visibility is governed by the browser observer, including a closed
+  // mobile drawer; merely mounting the anchor cannot create an impression.
+  const homePlacements = ['home_hero','home_giftcode','header_topup','mobile_menu_topup'];
+  for (const locale of LOCALES) {
+    const page = locale === 'ko' ? '/' : '/' + locale + '/';
+    const html = '<html><head><link rel="canonical" href="https://kingshotdata.kr' + page + '"></head><body><main><h1>Home</h1>' + homePlacements.map(id => '<div data-kd-sponsor-anchor="' + id + '"></div>').join('') + '</main><footer></footer></body></html>';
+    const t = await setup({pathname: page, html}); await t.transport();
+    assert.equal(t.document.querySelectorAll('[data-kd-sponsor]').length, 4);
+    await t.advance(1500); assert.equal(t.events().length, 0, 'unseen mounted slots do not earn impressions');
+    for (const placement of homePlacements) {
+      const slot = t.slot(placement), anchor = slot.querySelector('a'); assert(slot);
+      assert.equal(slot.lang, locale === 'zh-tw' ? 'zh-Hant' : locale);
+      assert.equal(anchor.getAttribute('href'), DRAFT.creatives[locale].href);
+      assert(!slot.querySelector('img'), 'new compact surfaces do not shrink guide banner text');
+      assert(anchor.getAttribute('aria-label').includes(DRAFT.creatives[locale].newWindow));
+      await t.visibility(0.5, true, placement);
+    }
+    await t.advance(500); assert.equal(t.events().length, 0);
+    for (const placement of homePlacements) await t.visibility(1, true, placement);
+    await t.advance(499); assert.equal(t.events().length, 0);
+    await t.advance(1); assert.equal(t.events().length, 4, 'threshold changes above 50% preserve the continuous visible second');
+    assert.deepEqual(new Set(t.events().map(event => event[2].placement_id)), new Set(homePlacements));
+    for (const placement of homePlacements) await t.visibility(1, true, placement);
+    await t.advance(1500); assert.equal(t.events().length, 4, 'same visit deduplicates each position separately');
+    for (const placement of homePlacements) await t.click({anchor: t.slot(placement).querySelector('a')});
+    assert.equal(t.events().filter(event => event[1] === 'sponsor_click').length, 4);
+    assert(t.events().every(event => event[2].page_type === 'home' && event[2].language === locale && event[2].page_path === page));
+    const disabled = activeConfig(); disabled.surfacePlacements.home_hero.enabled = false; await t.reload(disabled);
+    assert.equal(t.slot('home_hero'), null); assert.equal(t.document.querySelectorAll('[data-kd-sponsor]').length, 3);
+    assert.equal(t.root.KD_SPONSORS.measurementContext('home_hero'), null);
+    await t.reload(activeConfig()); assert(t.slot('home_hero')); await t.visibility(1, true, 'home_hero'); await t.advance(1000);
+    assert.equal(t.events().filter(event => event[1] === 'sponsor_impression').length, 4, 'disable/re-enable cannot duplicate the same visit');
+    await t.consent(false); const event = await t.click({anchor: t.slot('home_giftcode').querySelector('a')}); assert(!event.defaultPrevented);
+    assert.equal(t.events().length, 8, 'revocation blocks all surface measurements without blocking links');
+    t.close();
+  }
+  // Result slots consume booleans only; formulas and material values remain in
+  // the calculator. Invalid, reset, satisfied and wrong-calculator output fails closed.
+  for (const locale of LOCALES) {
+    const page = (locale === 'ko' ? '/' : '/' + locale + '/') + 'calc-charm/';
+    const html = '<html><head><link rel="canonical" href="https://kingshotdata.kr' + page + '"></head><body><main><h1>Calculator</h1><section data-kd-calculator-result="charm" data-kd-calculator-valid="false" data-kd-calculator-shortage="true">Result</section></main><footer></footer></body></html>';
+    const t = await setup({pathname: page, html}); await t.transport();
+    const result = t.document.querySelector('[data-kd-calculator-result]');
+    const change = async (valid, shortage, id = 'charm') => { result.dataset.kdCalculatorResult = id; result.dataset.kdCalculatorValid = String(valid); result.dataset.kdCalculatorShortage = String(shortage); t.root.dispatchEvent({type: 'kd:calculator-result', detail: {calculator: id, valid, hasShortage: shortage}}); await t.settle(); };
+    assert(!t.slot()); await change(true, false); assert(!t.slot(), 'a fully covered material requirement does not display an ad');
+    await change(true, true, 'gear'); assert(!t.slot(), 'another calculator cannot authorize the current route');
+    await change(true, true); assert(t.slot('calculator_result')); assert.equal(result.nextElementSibling, t.slot());
+    await t.visibility(); await t.advance(1000); assert.equal(t.events().length, 1); assert.equal(t.events()[0][2].page_type, 'calculator');
+    for (let i = 0; i < 3; i++) await change(true, true);
+    assert.equal(t.document.querySelectorAll('[data-kd-sponsor]').length, 1); assert.equal(t.events().length, 1);
+    await change(false, true); assert(!t.slot()); assert.equal(t.root.KD_SPONSORS.measurementContext('calculator_result'), null);
+    await change(true, true); await t.visibility(); await t.advance(1000); assert.equal(t.events().length, 1, 'recalculation remains one impression per visit');
+    await t.click(); assert.equal(t.events().length, 2); assert(!JSON.stringify(t.root.dataLayer).includes('private'));
+    const disabled = activeConfig(); disabled.surfacePlacements.calculator_result.enabled = false; await t.reload(disabled); assert(!t.slot()); t.close();
+  }
+  console.log('Sponsor runtime integration passed: 4 real locale guides and home/result surfaces; independent switches and position deduplication; trusted-only clicks; manual enable/disable and exact allowlists; CSS/image readiness; SPA/replacement/back; failures; continuous viewability; consent/queue/privacy gates (' + assertions + ' named checks plus payload and lifecycle assertions). No network requests were made.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

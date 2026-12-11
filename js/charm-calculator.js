@@ -1237,6 +1237,7 @@
     }
 
     function resetOutputs() {
+      window.dispatchEvent(new CustomEvent('kd:calculator-reset',{detail:{calculator:'charm'}}));
       S_els('cc-manual').textContent = '0';
       S_els('cc-design').textContent = '0';
       S_els('cc-attr-total').textContent = '0%';

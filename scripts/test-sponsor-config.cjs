@@ -37,6 +37,47 @@ test('operational campaign retains exactly 81 approvals with manual enabled cont
   assert.equal(Object.hasOwn(campaign, 'endsAt'), false);
   assert.deepEqual(core.validateConfig(campaign), []);
 });
+test('new surfaces keep 24 exact pages separate from the 81 guides', () => {
+  const surfaces = campaign.surfacePlacements;
+  assert.deepEqual(Object.keys(surfaces).sort(), ['home_hero','home_giftcode','calculator_result','header_topup','mobile_menu_topup'].sort());
+  assert.equal(new Set(Object.values(surfaces).flatMap(rule => rule.paths)).size, 24);
+  assert.equal(Object.values(surfaces).reduce((sum, rule) => sum + rule.paths.length, 0), 76);
+  for (const rule of Object.values(surfaces)) assert(!rule.paths.some(page => campaign.approvedPaths.includes(page)));
+  for (const locale of core.LOCALES) {
+    const home = locale === 'ko' ? '/' : '/' + locale + '/';
+    const homeSlots = core.selectCampaigns(campaign, home);
+    assert.deepEqual(homeSlots.map(slot => slot.placement).sort(), ['home_hero','home_giftcode','header_topup','mobile_menu_topup'].sort());
+    for (const slot of homeSlots) { assert.equal(slot.creative.href, campaign.creatives[locale].href); assert.equal(slot.locale, locale); }
+    for (const id of ['charm','gear','pet','building','hero-gear']) {
+      const slots = core.selectCampaigns(campaign, home + 'calc-' + id + '/');
+      assert.deepEqual(slots.map(slot => slot.placement).sort(), ['calculator_result','header_topup','mobile_menu_topup'].sort());
+      assert.equal(slots.find(slot => slot.placement === 'calculator_result').calculator, id);
+    }
+    assert.deepEqual(core.selectCampaigns(campaign, home + 'calc-training/'), [], 'unverified training remains outside every new approval');
+  }
+});
+test('all independent switches remove only their own selections', () => {
+  for (const placement of Object.keys(campaign.surfacePlacements)) {
+    const config = copy(campaign); config.surfacePlacements[placement].enabled = false;
+    for (const pathname of campaign.surfacePlacements[placement].paths) {
+      assert(!core.selectCampaigns(config, pathname).some(slot => slot.placement === placement));
+      assert.equal(core.selectCampaigns(config, pathname).length, core.selectCampaigns(campaign, pathname).length - 1);
+    }
+    assert(core.selectCampaign(config, GUIDE), 'surface switch preserves existing guides');
+  }
+  const config = copy(campaign); config.guidesEnabled = false;
+  assert.equal(core.selectCampaign(config, GUIDE), null); assert.equal(core.selectCampaigns(config, '/').length, 4);
+  config.enabled = false;
+  for (const pathname of [GUIDE, '/', '/calc-charm/']) assert.deepEqual(core.selectCampaigns(config, pathname), []);
+});
+for (const value of [null, false, 1, [], '*']) invalid('malformed new surface map ' + JSON.stringify(value), config => { config.surfacePlacements = value; });
+for (const value of [null, false, 1, {}, ['*'], ['/en/*'], [null], ['/en/?private=value'], ['/en/', '/en/']]) invalid('malformed new exact paths ' + JSON.stringify(value), config => { config.surfacePlacements.home_hero.paths = value; });
+invalid('unknown new surface ID', config => { config.surfacePlacements.arbitrary = {enabled: true, paths: ['/']}; });
+invalid('new surface enable must be boolean', config => { config.surfacePlacements.home_hero.enabled = 'true'; });
+invalid('guide enable must be boolean', config => { config.guidesEnabled = 'true'; });
+invalid('calculator mapping cannot point at another result', config => { config.surfacePlacements.calculator_result.calculators['/calc-charm/'] = 'gear'; });
+invalid('missing localized surface copy', config => { delete config.messages.ja.home_hero; });
+invalid('surface copy cannot contain markup', config => { config.messages.en.calculator_result.action = '<script>'; });
 for (const value of [null, undefined, false, true, 0, 1, '', 'campaign', [], [{}]]) {
   test('malformed root ' + JSON.stringify(value), () => {
     assert.ok(core.validateConfig(value).length);
@@ -185,11 +226,12 @@ test('all 81 existing guides have safe intro anchors before and after reader mou
 });
 
 const sitemapURLs = [...fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
-test('all 644 published URLs load the bootstrap and only the 81 approved guides can activate', () => {
+test('all 644 published URLs preserve the legacy guide gate and exact new surface gate', () => {
   assert.equal(sitemapURLs.length, 644);
   const hub = fs.readFileSync(path.join(ROOT, 'js/hub.js'), 'utf8');
   assert.ok(hub.includes("script.src = '/js/sponsors.js?v="));
   const approved = new Set(campaign.approvedPaths);
+  const surfaceApproved = new Set(Object.values(campaign.surfacePlacements).flatMap(rule => rule.paths));
   const enabledConfig = { ...copy(campaign), enabled: true };
   const disabledConfig = { ...copy(campaign), enabled: false };
   let approvedSeen = 0;
@@ -202,6 +244,10 @@ test('all 644 published URLs load the bootstrap and only the 81 approved guides 
     assert.equal(!!core.selectCampaign(campaign, pathname), campaign.enabled && isApproved, pathname + ': actual manual state and exact allowlist');
     assert.equal(!!core.selectCampaign(enabledConfig, pathname), isApproved, pathname + ': only approved guides activate');
     assert.equal(core.selectCampaign(disabledConfig, pathname), null, pathname + ': manual disable overrides approvals');
+    const slots = core.selectCampaigns(enabledConfig, pathname);
+    assert.equal(slots.length > 0, isApproved || surfaceApproved.has(pathname), pathname + ': no implicit or wildcard new surface permission');
+    if (isApproved) assert.equal(slots.length, 1, pathname + ': existing guides retain exactly one sponsor placement');
+    assert.deepEqual(core.selectCampaigns(disabledConfig, pathname), [], pathname + ': master switch removes every surface');
   }
   assert.equal(approvedSeen, 81, 'Every operationally approved guide remains in the preserved sitemap');
 });
@@ -212,6 +258,7 @@ test('all 644 published URLs load the bootstrap and only the 81 approved guides 
     assert.equal(current.valid, true, current.errors.join('\n'));
     assert.equal(current.state, campaign.enabled ? 'active' : 'disabled');
     assert.equal(current.imageCount, 8); assert.equal(current.paths.length, 81);
+    assert.equal(current.surfacePageCount, 24); assert.equal(current.surfacePlacementCount, 76);
     for (const enabled of [false, true]) {
       const report = await inspectConfig({ ...copy(campaign), enabled });
       assert.equal(report.valid, true, report.errors.join('\n'));
@@ -238,6 +285,13 @@ test('all 644 published URLs load the bootstrap and only the 81 approved guides 
     for (const obsolete of [{ startsAt: null }, { endsAt: '2099-12-31T23:59:59Z' }]) {
       const report = await inspectConfig({ ...copy(campaign), ...obsolete });
       assert.equal(report.valid, false, 'Operational config must not imply an unused schedule');
+    }
+  });
+  await asyncTest('preflight rejects new scope drift even while a surface is disabled', async () => {
+    for (const pathname of ['/not-a-published-page/', GUIDE, '/calculator/']) {
+      const config = copy(campaign); config.surfacePlacements.home_hero = {enabled: false, paths: [pathname]};
+      const report = await inspectConfig(config); assert.equal(report.valid, false, pathname);
+      assert(report.errors.some(error => /New surface|Home placement/.test(error)));
     }
   });
   const failures = results.filter(result => !result.passed);

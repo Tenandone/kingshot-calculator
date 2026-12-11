@@ -73,10 +73,23 @@
     el.innerHTML = render(kind,lang);
     const form = el.querySelector('form'), out = form.querySelector('output');
     let seq = 0;
-    form.addEventListener('input',()=>{seq++;out.textContent='';});
+    const sponsorState = (valid,hasShortage) => {
+      if (!['building','hero-gear'].includes(kind)) return;
+      out.dataset.kdCalculatorResult=kind;
+      out.dataset.kdCalculatorValid=String(valid===true);
+      out.dataset.kdCalculatorShortage=typeof hasShortage==='boolean'?String(hasShortage):'unknown';
+      // No user inputs or result quantities are included in sponsor lifecycle events.
+      if (typeof root.dispatchEvent==='function') root.dispatchEvent(new CustomEvent('kd:calculator-result',{detail:{calculator:kind,valid:valid===true,...(typeof hasShortage==='boolean'?{hasShortage}:{})}}));
+    };
+    sponsorState(false,false);
+    const clear = () => {seq++;out.textContent='';sponsorState(false,false);};
+    form.addEventListener('input',clear);
+    form.addEventListener('change',clear);
+    form.addEventListener('reset',clear);
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       const token = ++seq;
+      sponsorState(false,false);
       out.textContent = '…';
       const args = Array.from(form.querySelectorAll('input,select'),e=>e.value==='' ? NaN : Number(e.value));
       let result;
@@ -90,6 +103,7 @@
       const names = copy[kind][n][4].split('|');
       out.textContent = result ? result.map((v,i)=>names[i]+' '+v.toLocaleString(lang)).join(' · ') : ui[n][1];
       if (result) root.KD_METRICS?.emit('calculator_complete',{calculator:kind});
+      sponsorState(!!result&&event.isTrusted===true,kind==='hero-gear'?!!result&&result[1]>0:undefined);
     });
     document.title = copy[kind][n][0]+' | KingshotData';
   }

@@ -1,6 +1,7 @@
 'use strict';
 
-// Read-only operational preflight for the explicitly approved 81 guide pages.
+// Read-only preflight: the original 81-guide approval remains independent from
+// the operator-requested home, navigation and calculator surface approvals.
 // Manual enabled/disabled control has no start date, end date or automatic expiry.
 // No production configuration is changed and no advertiser URL is requested.
 const fs = require('node:fs');
@@ -24,7 +25,7 @@ function resolvePage(root, pathname) {
 
 async function inspectConfig(config, { root = ROOT } = {}) {
   const errors = core.validateConfig(config);
-  const report = { valid: false, enabled: config?.enabled === true, state: 'invalid', approvedPathCount: 0, imageCount: 0, paths: [], errors };
+  const report = { valid: false, enabled: config?.enabled === true, state: 'invalid', approvedPathCount: 0, imageCount: 0, paths: [], surfacePaths: [], surfacePageCount: 0, surfacePlacementCount: 0, errors };
   if (errors.length) return report;
   report.approvedPathCount = config.approvedPaths.length;
   if (config.enabled && !config.approvedPaths.length) errors.push('Activation requires at least one explicitly approved path.');
@@ -83,6 +84,35 @@ async function inspectConfig(config, { root = ROOT } = {}) {
       anchor: target ? { tag: target.anchor.tagName.toLowerCase(), id: target.anchor.id || null, class: target.anchor.className || null, mode: target.mode } : null
     });
   }
+  // New exact approvals are inspected even when their switch is off. Disabling
+  // display must not disguise a stale route, broken canonical or scope drift.
+  const surfacePages = new Set();
+  const homePaths = new Set(['/', '/en/', '/ja/', '/zh-tw/']);
+  const calculatorIds = ['charm', 'gear', 'pet', 'building', 'hero-gear'];
+  const calculatorPaths = new Map(core.LOCALES.flatMap(locale => calculatorIds.map(id => [(locale === 'ko' ? '/' : '/' + locale + '/') + 'calc-' + id + '/', id])));
+  for (const [placement, surface] of Object.entries(config.surfacePlacements || {})) {
+    for (const pathname of surface.paths) {
+      surfacePages.add(pathname);
+      const file = resolvePage(root, pathname);
+      if (!file) { errors.push('New surface path has no static HTML file: ' + pathname); continue; }
+      if (config.approvedPaths.includes(pathname)) errors.push('New surface approval must remain separate from the existing guide scope: ' + pathname);
+      if ((placement === 'home_hero' || placement === 'home_giftcode') && !homePaths.has(pathname)) errors.push('Home placement must target an exact supported home path: ' + pathname);
+      if (placement === 'calculator_result' && (!calculatorPaths.has(pathname) || surface.calculators?.[pathname] !== calculatorPaths.get(pathname))) errors.push('Calculator placement must target its verified calculator result: ' + pathname);
+      if ((placement === 'header_topup' || placement === 'mobile_menu_topup') && !homePaths.has(pathname) && !calculatorPaths.has(pathname)) errors.push('Navigation approval is limited to the reviewed home and calculator paths: ' + pathname);
+      const { document } = parseHTML(fs.readFileSync(file, 'utf8'));
+      const canonicals = [...document.querySelectorAll('link[rel="canonical"]')];
+      let canonical = null;
+      try {
+        if (canonicals.length !== 1) throw Error('not unique');
+        canonical = new URL(canonicals[0].getAttribute('href'));
+        if (canonical.origin !== ORIGIN || canonical.search || canonical.hash || core.normalizePath(canonical.pathname) !== pathname) throw Error('mismatch');
+      } catch (_) { errors.push('New surface path must match its unique production canonical: ' + pathname); }
+      if (![...document.querySelectorAll('script[src]')].some(node => /^\/js\/hub\.js(?:\?|$)/.test(node.getAttribute('src')))) errors.push('New surface page does not load the shared sponsor bootstrap: ' + pathname);
+      report.surfacePaths.push({path: pathname, file: path.relative(root, file).replace(/\\/g, '/'), locale: core.localeFor(pathname), placement, enabled: surface.enabled, canonical: canonical?.href || null, condition: placement === 'calculator_result' ? 'valid calculated result; positive shortage where known' : 'matching mounted page anchor'});
+    }
+  }
+  report.surfacePageCount = surfacePages.size;
+  report.surfacePlacementCount = report.surfacePaths.length;
   report.valid = errors.length === 0;
   return report;
 }

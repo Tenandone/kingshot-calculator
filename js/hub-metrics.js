@@ -1,11 +1,11 @@
 (function(root){
  'use strict';
- if(root.KD_METRICS?.version==='ks-buffhub-20261119')return;
+ if(root.KD_METRICS?.version==='ks-buffhub-20261211')return;
  const categories=['all','buildings','heroes','research','gear','pets','items','tools','guides','events','other'],types=['home','building','hero','research','gear','pet','item','planner','other'],locales=['ko','en','ja','zh-tw'];
  const aliases={search:'search_execute',favorite:'favorite_add',goal_save:'calculator_goal_save'};
  const operatorAnalytics=root.KD_OPERATOR_PROFILE_CONFIG?.analytics||{},operatorEvent=operatorAnalytics.eventName,operatorPlacements=operatorAnalytics.placements||{};
  const sponsorEvents=['sponsor_impression','sponsor_click'];
- const sponsorPlacements=['guide_after_intro','content_after_intro','content_end','calculator_result'];
+ const sponsorPlacements=['guide_after_intro','guide_content','content_after_intro','content_end','calculator_result','home_hero','home_giftcode','header_topup','mobile_menu_topup'];
  const events=['page_view','search_execute','search_no_results','search_result_click','detail_view','planner_enter','planner_goal_add','planner_save','favorite_add','language_change','navigation_click','calculator_complete','calculator_goal_save',...sponsorEvents,...(typeof operatorEvent==='string'&&operatorEvent?[operatorEvent]:[])];
  const choose=(x,list,fallback)=>list.includes(x)?x:fallback;
  const bucket=n=>!Number.isFinite(n)||n<0?'unknown':n===0?'0':n===1?'1':n<=5?'2-5':n<=20?'6-20':'21+';
@@ -28,6 +28,10 @@
    if(context.campaign_id!=='buffhub-kingshot'||typeof context.creative_id!=='string'||!new RegExp('^buffhub-'+p.language+'-[a-z0-9_-]{1,40}$').test(context.creative_id)||context.placement_id!==params.placement_id)return null;
    if(params.campaign_id!==context.campaign_id||params.creative_id!==context.creative_id)return null;
    p.campaign_id=context.campaign_id;p.creative_id=context.creative_id;p.placement_id=context.placement_id;p.page_path=page;
+   // Sponsor reporting distinguishes content intent without changing historical
+   // page-view/navigation categories or collecting any calculator values.
+   if(/\/guides\//.test(page))p.page_type='guide';
+   else if(/\/calc-[a-z-]+\/$/.test(page))p.page_type='calculator';
   }
   if(name===operatorEvent){const placement=choose(params.placement,Object.keys(operatorPlacements),'');if(!placement)return null;p.placement=placement;p.page_type=operatorPlacements[placement];}
   if(['search_execute','search_no_results','search_result_click','favorite_add'].includes(name))p.category=choose(params.category,categories,'other');
@@ -41,7 +45,7 @@
   return{name,params:p};
  }
  function emit(name,params){try{const event=clean(name,params);if(!event||!root.KD_PRIVACY?.canRecord())return false;const sent=root.KD_PRIVACY.send(event.name,event.params);if(sent&&event.name==='search_execute'&&event.params.result_bucket==='0'){const empty=clean('search_no_results',params);root.KD_PRIVACY.send(empty.name,empty.params);}return sent;}catch(_){return false;}}
- root.KD_METRICS={emit,clean,pageType,bucket,version:'ks-buffhub-20261119',eventNames:events.slice()};
+ root.KD_METRICS={emit,clean,pageType,bucket,version:'ks-buffhub-20261211',eventNames:events.slice()};
  let lastPage='',lastDetail='',scheduled=false,consentReady=!!root.KD_PRIVACY?.canSend();
  function matchesRoute(node,type){
   const d=node.dataset||{},path=root.location.pathname.replace(/\/index\.html$/,'/'),slug=path.split('/').filter(Boolean).at(-1)?.replace(/\.html$/,'');
