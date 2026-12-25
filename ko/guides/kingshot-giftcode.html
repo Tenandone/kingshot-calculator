@@ -616,7 +616,7 @@
 <script defer src="/js/editorial-home.js?v=ks-symbol-20261012"></script>
 <script defer src="/js/design-system.js?v=ks-symbol-20261012"></script>
 <script defer src="/js/design-guides.js?v=ks-symbol-20261012"></script>
-<!-- ks-ui13-design:end --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9189957764761115" crossorigin="anonymous"></script>
+<!-- ks-ui13-design:end --><meta name="google-adsense-account" content="ca-pub-9189957764761115">
 </head>
 
 <body data-page="guide-article" data-category="guides" data-slug="kingshot-giftcode">
@@ -686,34 +686,11 @@
         </div>
       </section>
 
-      <section id="current-codes" aria-live="polite" aria-busy="true">
+      <section id="current-codes" aria-live="polite" aria-busy="false">
         <h2 id="current-title">현재 사용 가능한 킹샷 기프트코드</h2>
         <p id="coupon-last-checked" class="note-txt" hidden></p>
-        <div id="couponGrid" class="grid">
-          <article class="card" data-static-preview="true">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <div class="code">VIP777</div>
-              <span class="badge active">사용 가능</span>
-            </div>
-            <div class="until">상시 코드</div>
-            <div class="actions">
-              <button class="btn" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('VIP777')">복사</button>
-              <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">교환</a>
-            </div>
-          </article>
-          <article class="card" data-static-preview="true">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <div class="code">Kingshot888</div>
-              <span class="badge active">사용 가능</span>
-            </div>
-            <div class="until">상시 코드</div>
-            <div class="actions">
-              <button class="btn" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('Kingshot888')">복사</button>
-              <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">교환</a>
-            </div>
-          </article>
-        </div>
-      </section>
+        <div id="couponGrid" class="grid"><p class="note-txt">공식 안내와 기간이 모두 확인된 코드만 표시합니다.</p></div>
+      </section><p class="ks-cc-link" style="margin:10px 0;overflow-wrap:anywhere"><a data-cc-guide="codes" data-router-ignore="true" style="display:inline-block;padding-block:12px;text-decoration:underline;text-underline-offset:3px;min-height:44px;box-sizing:border-box" target="_blank" rel="noopener noreferrer" href="https://couponcountdown.com/ko/games/kingshot/#codes">쿠폰 기록 및 교환 안내 · Coupon Countdown ↗</a></p>
 
       <section id="how-to-use">
         <h2 id="how-title">킹샷 기프트코드 입력 방법</h2>
@@ -849,33 +826,7 @@
         </details>
       </section>
 
-      <noscript>
-        <section>
-          <h2>현재 사용 가능한 킹샷 기프트코드</h2>
-          <div class="grid">
-            <article class="card">
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <div class="code">VIP777</div>
-                <span class="badge active">사용 가능</span>
-              </div>
-              <div class="until">상시 코드</div>
-              <div class="actions">
-                <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">교환</a>
-              </div>
-            </article>
-            <article class="card">
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <div class="code">Kingshot888</div>
-                <span class="badge active">사용 가능</span>
-              </div>
-              <div class="until">상시 코드</div>
-              <div class="actions">
-                <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">교환</a>
-              </div>
-            </article>
-          </div>
-        </section>
-      </noscript>
+      
     <!-- ten-profile:guide_footer:start --><aside class="ten-signature ten-signature--profile" data-ten-profile="guide_footer" data-ten-locale="ko" lang="ko" aria-label="운영자 TEN"><p class="ten-signature-identity"><strong>TEN</strong><span>KingShotData 운영자</span></p><p class="ten-signature-bio">게임 밖에서는 일상과 라이브로 소통하고 있어.</p><div class="ten-signature-social"><a class="ten-signature-link" href="https://www.tiktok.com/@iamten_4100" target="_blank" rel="noopener noreferrer" data-ten-tiktok="guide_footer" aria-label="TEN · TikTok · @iamten_4100 · 개인 계정 · 새 창에서 열기">TikTok · @iamten_4100 <span aria-hidden="true">↗</span></a><span class="ten-signature-personal">개인 계정</span></div></aside><!-- ten-profile:guide_footer:end --></main>
   </div>
 
@@ -1288,9 +1239,7 @@
           const grid = document.getElementById("couponGrid");
           if (grid) {
             grid.innerHTML = "";
-            grid.appendChild(makeCodeCard({ code:"VIP777", until:"상시" }, LANG_DATA.ko));
-
-            grid.appendChild(makeCodeCard({ code:"Kingshot888", until:"상시" }, LANG_DATA.ko));
+            grid.textContent = "공식 안내와 기간이 모두 확인된 코드만 표시합니다.";
           }
         }
       }

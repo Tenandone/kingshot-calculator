@@ -1,7 +1,7 @@
 'use strict';
 
-// GitHub Pages serves reviewed HTML directly. The published Google privacy
-// message uses the standard AdSense tag; this is not a GA consent callback.
+// Verification only. A publisher meta tag must never bootstrap ad serving.
+// Re-enabling advertising needs an approved account and a validated CMP rollout.
 const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT, fileForUrl, listSitemapUrls } = require('./published-integrity');
@@ -33,13 +33,16 @@ function render(relative, html) {
   const stripped = html.replaceAll(tag + '\r\n', '').replaceAll(tag + '\n', '').replaceAll(tag, '');
   if (/<script\b[^>]*\bsrc\s*=\s*["'][^"']*adsbygoogle\.js/i.test(stripped))
     throw new Error('Unexpected AdSense script in ' + relative);
+  const publisher = '<meta name="google-adsense-account" content="'+client+'">';
+  const declarations=stripped.match(/<meta\b[^>]*name=["']google-adsense-account["'][^>]*>/gi)||[];
+  if (declarations.length>1 || declarations.some(t=>t!==publisher)) throw Error('Unexpected AdSense publisher in '+relative);
   const reason = scope(relative, stripped);
   if (reason === 'unlisted') return stripped;
   // Expire the pre-boundary routers on both sides of a document transition.
   const routed = stripped.replace(/(\/js\/(?:app|guide-reader)\.js\?v=)ks-ui16-tw-20261012(?=["'])/g, '$1ks-ads-20261206');
-  if (reason !== 'content') return routed;
+  if (reason !== 'content' || declarations.length) return routed;
   const newline = html.includes('\r\n') ? '\r\n' : '\n';
-  return routed.replace(/<\/head>/i, end => tag + newline + end);
+  return routed.replace(/<\/head>/i, end => publisher + newline + end);
 }
 
 function sync(write) {

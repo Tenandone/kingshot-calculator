@@ -9,7 +9,12 @@
  function refreshLocale(){const lang=root.location.pathname.match(/^\/(ko|en|ja|zh-tw)(?:\/|$)/i)?.[1]?.toLowerCase()||'ko',copy=copies[lang]||copies.ko;if(!panel)return;panel.lang=lang==='zh-tw'?'zh-Hant':lang;panel.setAttribute('aria-label',copy[0]);panel.querySelector('[data-privacy-description]').textContent=copy[1];const note=panel.querySelector('.kd-privacy-note');if(note)note.textContent=copy[4];panel.querySelector('[data-allow]').textContent=copy[2];panel.querySelector('[data-decline]').textContent=copy[3];if(setting){setting.textContent=copy[0];setting.lang=panel.lang;}}
  function read(){try{return JSON.parse(root.localStorage.getItem(key));}catch(_){return null;}}
  function allowed(){return choice?.analytics===true&&read()?.analytics===true;}
- function production(){return root.location.hostname==='kingshotdata.kr';}
+ function production(){
+   const n=root.navigator||{};
+   return root.location.hostname==='kingshotdata.kr' && root.location.protocol==='https:' &&
+     n.webdriver!==true && n.globalPrivacyControl!==true && n.doNotTrack!=='1' &&
+     !/(?:^|[?&])(?:qa|analytics_test|debug_mode)=1(?:&|$)/.test(root.location.search);
+ }
  function context(){const language=root.location.pathname.match(/^\/(ko|en|ja|zh-tw)(?:\/|$)/)?.[1]||'ko',type=root.KD_METRICS?.pageType()||'other';return{page_location:'https://kingshotdata.kr/'+language+'/'+type+'/',page_referrer:'',page_title:'KingShotData | '+type,ignore_referrer:true};}
  function canRecord(){return STREAM_PRIVACY_VERIFIED&&production()&&allowed()&&!loadFailed&&!root['ga-disable-'+id];}
  function canSend(){return canRecord()&&transportReady;}
@@ -57,15 +62,7 @@
   if(!doc.documentElement)return;
   const language=()=>root.location.pathname.match(/^\/(en|ja|zh-tw)(?:\/|$)/i)?.[1]?.toLowerCase()||'ko';
   if(!doc.head.querySelector('script[src^="https://pagead2.googlesyndication.com/pagead/js/"]')){
-   const link=doc.createElement('a');
-   link.setAttribute('data-kd-google-settings','');link.setAttribute('data-router-ignore','true');
-   link.style.cssText='display:inline-flex;align-items:center;min-height:44px;margin:4px 10px;text-decoration:underline';
-   function localize(){
-    const lang=language();
-    link.textContent=adChoices[lang][0];link.href=(lang==='ko'?'/':'/'+lang+'/')+'?privacy=google';
-   }
-   localize();root.addEventListener('kd:page-ready',localize);
-   (doc.querySelector('footer')||doc.body).appendChild(link);
+   // No account approval or live CMP has been confirmed. Never route a visitor to an inactive form.
    return;
   }
   // A link or reload alone must never reset a visitor’s consent.

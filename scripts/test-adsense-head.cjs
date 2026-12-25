@@ -22,7 +22,7 @@ for (const {path: file, kind} of require('./published-baseline.json').files) {
   assert.doesNotMatch(html, /adsbygoogle\s*(?:\|\||\.push)/, file);
   const matches = html.match(/<script\b[^>]*\bsrc\s*=\s*["']?[^ >]*adsbygoogle\.js[^>]*>/gi) || [];
   const eligible = reason === 'content';
-  assert.equal(matches.length, Number(eligible), file);
+  assert.equal(matches.length, 0, file);
   counts[reason] = (counts[reason] || 0) + 1;
   if (!url) continue;
   const scriptPaths = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?#]+)/gi)].map(m=>m[1]);
@@ -38,7 +38,7 @@ for (const {path: file, kind} of require('./published-baseline.json').files) {
   const head = html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0];
   const {document} = parseHTML('<html>' + head + '<body></body></html>');
   const tags = document.head.querySelectorAll('script[src*="adsbygoogle.js"]');
-  assert.equal(tags.length, Number(eligible), file);
+  assert.equal(tags.length, 0, file);
   const accounts = document.head.querySelectorAll('meta[name="google-adsense-account"]');
   assert.ok(accounts.length <= 1, file);
   if (accounts.length) {
@@ -46,24 +46,22 @@ for (const {path: file, kind} of require('./published-baseline.json').files) {
     metadata++;
   }
   if (!eligible) continue;
-  assert.equal(tags[0].getAttribute('src'), expectedSrc, file);
-  assert.ok(tags[0].hasAttribute('async'), file);
-  assert.equal(tags[0].getAttribute('crossorigin'), 'anonymous', file);
+  assert.equal(accounts.length,1,'Verified only, with no ad request: '+file);
   assert.doesNotMatch(html, /<input\b[^>]*\btype\s*=\s*["']?(?:range|number)\b|data-range-submit/i, file);
   total++;
 }
 assert.equal(seen.size, sitemap.size);
 assert.deepEqual(counts, {content:469, information:16, tools:36, interactive:84, 'facility-note':39, unlisted:186});
-assert.equal(metadata, 308);
+assert.equal(metadata, 521);
 const home = read('index.html'), policy = read('privacy/index.html');
-assert.equal(render('index.html', home.replace(tag, tag + '\n' + tag)) === home, true);
+assert.equal(render('index.html', home.replace('</head>', tag + '\n' + tag + '\n</head>')) === home, true);
 assert.equal(render('privacy/index.html', policy.replace('</head>', tag + '\n</head>')) === policy, true);
 assert.equal(render('index.html', home.replace('</head>', '<meta name="robots" content="noindex"></head>')).includes(tag), false);
-assert.throws(() => render('index.html', home.replace(expectedSrc, expectedSrc.replace('9189957764761115', '0000000000000000'))), /Unexpected AdSense/);
+assert.throws(() => render('index.html', home.replace(expectedClient, 'ca-pub-0000000000000000')), /Unexpected AdSense/);
 for (const lang of ['ko','en','ja','zh-TW']) {
   const text = JSON.parse(read('i18n/' + lang + '/common.json'))['privacy.s5.li2'];
   const page = read((lang === 'ko' ? '' : lang.toLowerCase() + '/') + 'privacy/index.html');
   assert.ok(text.includes('AdSense') && text.includes('IP') && page.includes(text), lang);
 }
 assert.doesNotMatch(read('js/privacy-controls.js'), /adsbygoogle|ad_(?:storage|personalization|user_data):'granted'/);
-console.log('AdSense PASS: ' + total + ' eligible, ' + (seen.size-total) + ' excluded, ' + counts.unlisted + ' unlisted, ' + metadata + ' publisher meta tags, ' + seen.size + ' route checks.');
+console.log('AdSense PASS: ' + total + ' previously eligible, 0 active, ' + (seen.size-total) + ' excluded, ' + counts.unlisted + ' unlisted, ' + metadata + ' publisher meta tags, ' + seen.size + ' route checks.');

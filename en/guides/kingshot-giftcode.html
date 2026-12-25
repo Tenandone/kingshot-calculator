@@ -323,7 +323,7 @@
 <script defer src="/js/editorial-home.js?v=ks-symbol-20261012"></script>
 <script defer src="/js/design-system.js?v=ks-symbol-20261012"></script>
 <script defer src="/js/design-guides.js?v=ks-symbol-20261012"></script>
-<!-- ks-ui13-design:end --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9189957764761115" crossorigin="anonymous"></script>
+<!-- ks-ui13-design:end --><meta name="google-adsense-account" content="ca-pub-9189957764761115">
 </head>
 
 <body data-page="guide-article" data-category="guides" data-slug="kingshot-giftcode">
@@ -393,34 +393,11 @@
         </div>
       </section>
 
-      <section id="current-codes" aria-live="polite" aria-busy="true">
+      <section id="current-codes" aria-live="polite" aria-busy="false">
         <h2 id="current-title">Currently Active Kingshot Gift Codes</h2>
         <p id="coupon-last-checked" class="note-txt" hidden></p>
-        <div id="couponGrid" class="grid">
-          <article class="card" data-static-preview="true">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <div class="code">VIP777</div>
-              <span class="badge active">Active</span>
-            </div>
-            <div class="until">Permanent Code</div>
-            <div class="actions">
-              <button class="btn" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('VIP777')">Copy</button>
-              <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">Redeem</a>
-            </div>
-          </article>
-          <article class="card" data-static-preview="true">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <div class="code">Kingshot888</div>
-              <span class="badge active">Active</span>
-            </div>
-            <div class="until">Permanent Code</div>
-            <div class="actions">
-              <button class="btn" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('Kingshot888')">Copy</button>
-              <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">Redeem</a>
-            </div>
-          </article>
-        </div>
-      </section>
+        <div id="couponGrid" class="grid"><p class="note-txt">Only codes with a verified official source and deadline are listed.</p></div>
+      </section><p class="ks-cc-link" style="margin:10px 0;overflow-wrap:anywhere"><a data-cc-guide="codes" data-router-ignore="true" style="display:inline-block;padding-block:12px;text-decoration:underline;text-underline-offset:3px;min-height:44px;box-sizing:border-box" target="_blank" rel="noopener noreferrer" href="https://couponcountdown.com/en/games/kingshot/#codes">Code history and redemption guide · Coupon Countdown ↗</a></p>
 
       <section id="how-to-use">
         <h2 id="how-title">How to Redeem Kingshot Gift Codes</h2>
@@ -556,33 +533,7 @@
         </details>
       </section>
 
-      <noscript>
-        <section>
-          <h2>Active Kingshot Gift Codes</h2>
-          <div class="grid">
-            <article class="card">
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <div class="code">VIP777</div>
-                <span class="badge active">Active</span>
-              </div>
-              <div class="until">Permanent Code</div>
-              <div class="actions">
-                <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">Redeem</a>
-              </div>
-            </article>
-            <article class="card">
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <div class="code">Kingshot888</div>
-                <span class="badge active">Active</span>
-              </div>
-              <div class="until">Permanent Code</div>
-              <div class="actions">
-                <a class="btn" href="https://ks-giftcode.centurygame.com/" target="_blank" rel="noopener nofollow">Redeem</a>
-              </div>
-            </article>
-          </div>
-        </section>
-      </noscript>
+      
     <!-- ten-profile:guide_footer:start --><aside class="ten-signature ten-signature--profile" data-ten-profile="guide_footer" data-ten-locale="en" lang="en" aria-label="About TEN, the operator"><p class="ten-signature-identity"><strong>TEN</strong><span>KingShotData operator</span></p><p class="ten-signature-bio">Outside the game, I share everyday moments and chat on live streams.</p><div class="ten-signature-social"><a class="ten-signature-link" href="https://www.tiktok.com/@iamten_4100" target="_blank" rel="noopener noreferrer" data-ten-tiktok="guide_footer" aria-label="TEN · TikTok · @iamten_4100 · Personal account · Opens in a new tab">TikTok · @iamten_4100 <span aria-hidden="true">↗</span></a><span class="ten-signature-personal">Personal account</span></div></aside><!-- ten-profile:guide_footer:end --></main>
   </div>
 
@@ -985,9 +936,7 @@
           const grid = document.getElementById("couponGrid");
           if (grid) {
             grid.innerHTML = "";
-            grid.appendChild(makeCodeCard({ code:"VIP777", until:"Permanent" }, LANG_DATA.en));
-
-            grid.appendChild(makeCodeCard({ code:"Kingshot888", until:"Permanent" }, LANG_DATA.en));
+            grid.textContent = "Only codes with a verified official source and deadline are listed.";
           }
         }
       }

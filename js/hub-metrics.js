@@ -6,7 +6,7 @@
  const operatorAnalytics=root.KD_OPERATOR_PROFILE_CONFIG?.analytics||{},operatorEvent=operatorAnalytics.eventName,operatorPlacements=operatorAnalytics.placements||{};
  const sponsorEvents=['sponsor_impression','sponsor_click'];
  const sponsorPlacements=['guide_after_intro','guide_content','content_after_intro','content_end','calculator_result','home_hero','home_giftcode','header_topup','mobile_menu_topup'];
- const events=['page_view','search_execute','search_no_results','search_result_click','detail_view','planner_enter','planner_goal_add','planner_save','favorite_add','language_change','navigation_click','calculator_complete','calculator_goal_save',...sponsorEvents,...(typeof operatorEvent==='string'&&operatorEvent?[operatorEvent]:[])];
+ const events=['discord_click','network_click','coupon_copy','page_view','search_execute','search_no_results','search_result_click','detail_view','planner_enter','planner_goal_add','planner_save','favorite_add','language_change','navigation_click','calculator_complete','calculator_goal_save',...sponsorEvents,...(typeof operatorEvent==='string'&&operatorEvent?[operatorEvent]:[])];
  const choose=(x,list,fallback)=>list.includes(x)?x:fallback;
  const bucket=n=>!Number.isFinite(n)||n<0?'unknown':n===0?'0':n===1?'1':n<=5?'2-5':n<=20?'6-20':'21+';
  function language(){return choose((root.location.pathname.match(/^\/(ko|en|ja|zh-tw)(?:\/|$)/i)?.[1]||'ko').toLowerCase(),locales,'ko');}
@@ -18,6 +18,11 @@
  function clean(name,params={}){
   name=aliases[name]||name;if(!events.includes(name))return null;
   const p={language:language(),page_type:pageType()};
+  if(['discord_click','network_click','coupon_copy'].includes(name)){
+   const slot=choose(params?.placement,['header','footer','footer-ko','footer-tool','drawer','contact','code-report','codes','events','calendar','coupon_bar','guide','home'],'');
+   if(!slot)return null;
+   p.game='kingshot';p.placement=slot;p.site='kingshotdata';
+  }
   // The renderer exposes a context only for its active, approved campaign/path.
   // Recheck every dimension here and again in the existing privacy transport.
   if(sponsorEvents.includes(name)){

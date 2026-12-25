@@ -474,7 +474,7 @@ function guideFeature5(document, window, fetch, ResizeObserver, setTimeout, clea
         expiredBadge: "만료됨",
         until: "만료일",
         perpetual: "상시 코드",
-        empty: "현재 표시할 킹샷 쿠폰이 없습니다.",
+        empty: "공식 출처와 기한을 모두 확인한 쿠폰이 없습니다. 게임 공지를 확인해 주세요.",
         loadFail: "쿠폰 데이터를 불러오지 못했습니다.",
         loading: "로딩 중…"
       }
@@ -506,6 +506,7 @@ function guideFeature5(document, window, fetch, ResizeObserver, setTimeout, clea
     async function copyText(text){
       try{
         await navigator.clipboard.writeText(text);
+        return true;
       }catch(_){
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -513,8 +514,7 @@ function guideFeature5(document, window, fetch, ResizeObserver, setTimeout, clea
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
         ta.select();
-        try{ document.execCommand("copy"); }catch(__){}
-        ta.remove();
+        try{ return document.execCommand("copy") === true; }catch(__){ return false; }finally{ ta.remove(); }
       }
     }
 
@@ -583,7 +583,9 @@ function guideFeature5(document, window, fetch, ResizeObserver, setTimeout, clea
 
       const btn = card.querySelector("button");
       btn.addEventListener("click", async () => {
-        await copyText(c.code || "");
+        if (!isActive(c,Date.now())) { card.remove(); return; }
+        if (!await copyText(c.code || "")) { btn.focus(); return; }
+        window.KD_METRICS?.emit("coupon_copy",{placement:"guide"});
         btn.textContent = t.copied;
         setTimeout(() => { btn.textContent = t.copy; }, 1200);
       });
@@ -647,6 +649,7 @@ function guideFeature5(document, window, fetch, ResizeObserver, setTimeout, clea
         reward: x.reward,
         status: x.status,
         discoveredAt: x.discoveredAt,
+        officialVerified:x.officialVerified, reviewRequired:x.reviewRequired, sources:x.sources,
         verifiedSourceCount: x.verifiedSourceCount
       })).filter(x => x.code);
     }
@@ -708,7 +711,14 @@ function guideFeature5(document, window, fetch, ResizeObserver, setTimeout, clea
             .filter(c => isActive(c, nowMs))
             .sort(window.KD_COUPON_STATE.sortActive);
 
-          renderCodes(active);
+          function displayCodes(){
+            const now=Date.now();
+            const valid=active.filter(c=>isActive(c,now));
+            renderCodes(valid);
+            const deadlines=valid.flatMap(c=>[Date.parse(c.expiresAt||c.until),...(c.sources||[]).filter(s=>s.official).map(s=>Date.parse(s.checkedAt)+72*3600000)]).filter(ms=>ms>now);
+            if(deadlines.length)setTimeout(displayCodes,Math.min(...deadlines)-now);
+          }
+          displayCodes();
         } catch (e) {
           if (e && e.name === "AbortError") return;
           console.error(e);
@@ -779,7 +789,7 @@ function guideFeature6(document, window, fetch, ResizeObserver, setTimeout, clea
         expiredBadge: "Expired",
         until: "Expires",
         perpetual: "Permanent Code",
-        empty: "There are no Kingshot codes to display right now.",
+        empty: "No code has a confirmed official source and current deadline. Check in-game notices.",
         loadFail: "Failed to load gift code data.",
         loading: "Loading…"
       }
@@ -811,6 +821,7 @@ function guideFeature6(document, window, fetch, ResizeObserver, setTimeout, clea
     async function copyText(text){
       try{
         await navigator.clipboard.writeText(text);
+        return true;
       }catch(_){
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -818,8 +829,7 @@ function guideFeature6(document, window, fetch, ResizeObserver, setTimeout, clea
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
         ta.select();
-        try{ document.execCommand("copy"); }catch(__){}
-        ta.remove();
+        try{ return document.execCommand("copy") === true; }catch(__){ return false; }finally{ ta.remove(); }
       }
     }
 
@@ -887,7 +897,9 @@ function guideFeature6(document, window, fetch, ResizeObserver, setTimeout, clea
       `;
       const btn = card.querySelector("button");
       btn.addEventListener("click", async () => {
-        await copyText(c.code || "");
+        if (!isActive(c,Date.now())) { card.remove(); return; }
+        if (!await copyText(c.code || "")) { btn.focus(); return; }
+        window.KD_METRICS?.emit("coupon_copy",{placement:"guide"});
         btn.textContent = t.copied;
         setTimeout(() => { btn.textContent = t.copy; }, 1200);
       });
@@ -950,6 +962,7 @@ function guideFeature6(document, window, fetch, ResizeObserver, setTimeout, clea
         reward: x.reward,
         status: x.status,
         discoveredAt: x.discoveredAt,
+        officialVerified:x.officialVerified, reviewRequired:x.reviewRequired, sources:x.sources,
         verifiedSourceCount: x.verifiedSourceCount
       })).filter(x => x.code);
     }
@@ -1011,7 +1024,14 @@ function guideFeature6(document, window, fetch, ResizeObserver, setTimeout, clea
             .filter(c => isActive(c, nowMs))
             .sort(window.KD_COUPON_STATE.sortActive);
 
-          renderCodes(active);
+          function displayCodes(){
+            const now=Date.now();
+            const valid=active.filter(c=>isActive(c,now));
+            renderCodes(valid);
+            const deadlines=valid.flatMap(c=>[Date.parse(c.expiresAt||c.until),...(c.sources||[]).filter(s=>s.official).map(s=>Date.parse(s.checkedAt)+72*3600000)]).filter(ms=>ms>now);
+            if(deadlines.length)setTimeout(displayCodes,Math.min(...deadlines)-now);
+          }
+          displayCodes();
         } catch (e) {
           if (e && e.name === "AbortError") return;
           console.error(e);
@@ -1082,7 +1102,7 @@ function guideFeature7(document, window, fetch, ResizeObserver, setTimeout, clea
         expiredBadge: "期限切れ",
         until: "有効期限",
         perpetual: "常設コード",
-        empty: "現在表示できるキングショットのクーポンはありません。",
+        empty: "公式発表と有効期限の両方を確認できたコードはありません。ゲーム内のお知らせをご確認ください。",
         loadFail: "クーポンデータを読み込めませんでした。",
         loading: "読み込み中…"
       }
@@ -1114,6 +1134,7 @@ function guideFeature7(document, window, fetch, ResizeObserver, setTimeout, clea
     async function copyText(text){
       try{
         await navigator.clipboard.writeText(text);
+        return true;
       }catch(_){
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -1121,8 +1142,7 @@ function guideFeature7(document, window, fetch, ResizeObserver, setTimeout, clea
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
         ta.select();
-        try{ document.execCommand("copy"); }catch(__){}
-        ta.remove();
+        try{ return document.execCommand("copy") === true; }catch(__){ return false; }finally{ ta.remove(); }
       }
     }
 
@@ -1191,7 +1211,9 @@ function guideFeature7(document, window, fetch, ResizeObserver, setTimeout, clea
 
       const btn = card.querySelector("button");
       btn.addEventListener("click", async () => {
-        await copyText(c.code || "");
+        if (!isActive(c,Date.now())) { card.remove(); return; }
+        if (!await copyText(c.code || "")) { btn.focus(); return; }
+        window.KD_METRICS?.emit("coupon_copy",{placement:"guide"});
         btn.textContent = t.copied;
         setTimeout(() => { btn.textContent = t.copy; }, 1200);
       });
@@ -1255,6 +1277,7 @@ function guideFeature7(document, window, fetch, ResizeObserver, setTimeout, clea
         reward: x.reward,
         status: x.status,
         discoveredAt: x.discoveredAt,
+        officialVerified:x.officialVerified, reviewRequired:x.reviewRequired, sources:x.sources,
         verifiedSourceCount: x.verifiedSourceCount
       })).filter(x => x.code);
     }
@@ -1316,7 +1339,14 @@ function guideFeature7(document, window, fetch, ResizeObserver, setTimeout, clea
             .filter(c => isActive(c, nowMs))
             .sort(window.KD_COUPON_STATE.sortActive);
 
-          renderCodes(active);
+          function displayCodes(){
+            const now=Date.now();
+            const valid=active.filter(c=>isActive(c,now));
+            renderCodes(valid);
+            const deadlines=valid.flatMap(c=>[Date.parse(c.expiresAt||c.until),...(c.sources||[]).filter(s=>s.official).map(s=>Date.parse(s.checkedAt)+72*3600000)]).filter(ms=>ms>now);
+            if(deadlines.length)setTimeout(displayCodes,Math.min(...deadlines)-now);
+          }
+          displayCodes();
         } catch (e) {
           if (e && e.name === "AbortError") return;
           console.error(e);
@@ -1387,7 +1417,7 @@ function guideFeature8(document, window, fetch, ResizeObserver, setTimeout, clea
         expiredBadge: "已過期",
         until: "到期時間",
         perpetual: "常駐序號",
-        empty: "目前沒有可顯示的 Kingshot 禮包碼。",
+        empty: "目前沒有同時確認官方來源及有效期限的禮包碼，請查看遊戲公告。",
         loadFail: "無法載入禮包碼資料。",
         loading: "載入中…"
       }
@@ -1419,6 +1449,7 @@ function guideFeature8(document, window, fetch, ResizeObserver, setTimeout, clea
     async function copyText(text){
       try{
         await navigator.clipboard.writeText(text);
+        return true;
       }catch(_){
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -1426,8 +1457,7 @@ function guideFeature8(document, window, fetch, ResizeObserver, setTimeout, clea
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
         ta.select();
-        try{ document.execCommand("copy"); }catch(__){}
-        ta.remove();
+        try{ return document.execCommand("copy") === true; }catch(__){ return false; }finally{ ta.remove(); }
       }
     }
 
@@ -1495,7 +1525,9 @@ function guideFeature8(document, window, fetch, ResizeObserver, setTimeout, clea
       `;
       const btn = card.querySelector("button");
       btn.addEventListener("click", async () => {
-        await copyText(c.code || "");
+        if (!isActive(c,Date.now())) { card.remove(); return; }
+        if (!await copyText(c.code || "")) { btn.focus(); return; }
+        window.KD_METRICS?.emit("coupon_copy",{placement:"guide"});
         btn.textContent = t.copied;
         setTimeout(() => { btn.textContent = t.copy; }, 1200);
       });
@@ -1559,6 +1591,7 @@ function guideFeature8(document, window, fetch, ResizeObserver, setTimeout, clea
         reward: x.reward,
         status: x.status,
         discoveredAt: x.discoveredAt,
+        officialVerified:x.officialVerified, reviewRequired:x.reviewRequired, sources:x.sources,
         verifiedSourceCount: x.verifiedSourceCount
       })).filter(x => x.code);
     }
@@ -1620,7 +1653,14 @@ function guideFeature8(document, window, fetch, ResizeObserver, setTimeout, clea
             .filter(c => isActive(c, nowMs))
             .sort(window.KD_COUPON_STATE.sortActive);
 
-          renderCodes(active);
+          function displayCodes(){
+            const now=Date.now();
+            const valid=active.filter(c=>isActive(c,now));
+            renderCodes(valid);
+            const deadlines=valid.flatMap(c=>[Date.parse(c.expiresAt||c.until),...(c.sources||[]).filter(s=>s.official).map(s=>Date.parse(s.checkedAt)+72*3600000)]).filter(ms=>ms>now);
+            if(deadlines.length)setTimeout(displayCodes,Math.min(...deadlines)-now);
+          }
+          displayCodes();
         } catch (e) {
           if (e && e.name === "AbortError") return;
           console.error(e);

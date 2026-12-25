@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "generate:routes": "node scripts/review-legacy-generation.js --routes-only",
-    "prebuild": "npm run check:adsense && npm run check:buffhub && npm run check:integrity && npm run check:seo",
+    "prebuild": "node scripts/sync-community.cjs && npm run check:adsense && npm run check:buffhub && npm run check:integrity && npm run check:seo",
     "build": "node scripts/build-preserved-site.js",
     "refresh:reviewed": "node scripts/enrich-reviewed-pages.cjs && node scripts/sync-worksheet-discovery.cjs && node scripts/enrich-reference.cjs && node scripts/enrich-items.cjs && node scripts/compact-detail-descriptions.cjs && node scripts/sync-reviewed-metadata.cjs && node scripts/adsense-head.cjs --write",
     "refresh:adsense": "node scripts/adsense-head.cjs --write",
@@ -30,7 +30,8 @@
     "test": "node scripts/test-local.cjs",
     "check:syntax": "node --check js/sponsors.js && node --check js/hub.js && node --check js/hub-metrics.js && node --check js/guide-reader.js",
     "test:buffhub:browser": "node scripts/test-buffhub-browser.cjs",
-    "test:buffhub:calculators:browser": "node scripts/test-buffhub-calculators-browser.cjs"
+    "test:buffhub:calculators:browser": "node scripts/test-buffhub-calculators-browser.cjs",
+    "build:community": "node scripts/sync-community.cjs --apply"
   },
   "repository": {
     "type": "git",
@@ -48,6 +49,9 @@
     "linkedom": "0.18.15",
     "parse5": "^8.0.1",
     "sharp": "0.35.5",
-    "vite": "7.3.7"
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "domutils": "4.1.2"
   }
 }

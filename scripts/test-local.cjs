@@ -7,6 +7,7 @@ const tests = [
   'scripts/test-adsense-head.cjs',
   'scripts/test-ad-privacy.cjs',
   'scripts/test-hub.js',
+  'scripts/test-slg-community.cjs',
   'scripts/test-calculation-proof.js',
   'scripts/test-scoped-calculators.cjs',
   'scripts/test-reviewed-metadata.cjs',

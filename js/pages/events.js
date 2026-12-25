@@ -113,6 +113,20 @@
         renderDetail(root, event, data, dictionary, heroDictionary, lang);
       }
       if(!root.querySelector('[data-external-discovery]')) {var p=document.createElement('p');p.className='event-related';p.dataset.externalDiscovery='';var a=document.createElement('a');a.href='/'+lang.folder+'/events/calendar/';a.dataset.routerIgnore='true';a.textContent=({ko:'이벤트 일정 · KvK · 이민',en:'Event calendar · KvK · Transfer',ja:'イベント日程・KvK・移民','zh-TW':'活動日程・KvK・移民'})[lang.code];p.append(a);root.prepend(p);}
+      // The SPA replaces the prerendered index and its cross-site link.
+      if (!root.querySelector('a[data-cc-guide]')) {
+        const text = {ko:'이벤트 종료와 상점 교환 기한',en:'Event and exchange deadlines',ja:'イベント終了と交換期限','zh-tw':'活動與商店兌換期限'};
+        const locale = String(lang.folder).toLowerCase();
+        const anchor = document.createElement('a');
+        anchor.dataset.ccGuide = 'events';
+        anchor.dataset.routerIgnore = 'true';
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.style.cssText = 'display:inline-block;min-height:44px;box-sizing:border-box;padding-block:12px;overflow-wrap:anywhere;text-decoration:underline';
+        anchor.textContent = text[locale]+' · Coupon Countdown ↗';
+        anchor.href = 'https://couponcountdown.com/'+locale+'/games/kingshot/#events';
+        root.querySelector('h1')?.after(anchor);
+      }
     } catch (error) {
       console.error('[events]', error);
       root.innerHTML = '<div class="error">Unable to load event data.</div>';

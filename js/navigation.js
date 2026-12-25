@@ -120,6 +120,100 @@
     if (/\/(?:database|items)/.test(p)) return 4;
     return 0;
   }
+  // Fan community. The static fallback in the drawer stays useful without JS.
+  const invite = 'https://discord.gg/eVBd4Dnp2';
+  const expiresAt = Date.parse('2027-01-24T13:56:40+09:00');
+  const communityLabels = {
+    ko:['문의','쿠폰 오류 신고','사이트 오류 제보 및 콘텐츠 요청','공개 채널에 계정 정보와 결제 내역을 올리지 마세요. 결제 문제는 공식 고객센터로 문의하세요.'],
+    en:['Contact','Report a code issue','Report an error or request content','Keep account and payment details private. Contact official support for billing issues.'],
+    ja:['お問い合わせ','コードの不具合を報告','サイトの誤りや掲載のリクエスト','アカウント情報や決済情報は投稿せず、決済の問題は公式サポートへご相談ください。'],
+    'zh-tw':['聯絡我們','回報禮包碼問題','回報網站錯誤或建議新內容','請勿公開帳號或付款資訊。付款問題請聯絡官方客服。']
+  };
+  function syncCommunity(l) {
+    const labels=communityLabels[l] || communityLabels.ko;
+    const active=Date.now()<expiresAt && /^https:\/\/discord\.gg\/[a-zA-Z0-9-]+$/.test(invite);
+    const contact=(l==='ko'?'':'/'+l)+'/contact/';
+    const email=doc.querySelector('main a[href^="mailto:"]')?.getAttribute('href');
+    const isContact=/\/contact\/?$/.test(location.pathname);
+    const isCodes=/\/kingshot-giftcode(?:\.html)?\/?$/.test(location.pathname);
+    const add=(host,placement)=>{
+      if (!host || host.querySelector('a[data-slg]')) return;
+      const a=doc.createElement('a');
+      a.dataset.slg=placement;
+      a.dataset.routerIgnore='true';
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+      host.append(a);
+    };
+    add(doc.querySelector('#primaryNav, #ks-navigation-links'),'header');
+    const footer=doc.querySelector('.kd-policy-footer nav, .kx-footer nav');
+    if (footer) add(footer,'footer');
+    if (l==='ko') add(doc.querySelector('.site-footer [data-i18n="footer.terms"]')?.parentElement,'footer-ko');
+    else doc.querySelector('[data-slg="footer-ko"]')?.remove();
+    if (isContact || isCodes) {
+      const heading=isContact ? doc.querySelector('#content h1,main h1') : doc.querySelector('main #h1, main h1');
+      if (heading && !doc.querySelector('[data-slg-panel]')) {
+        const note=doc.createElement('p');
+        note.dataset.slgPanel='';
+        note.style.cssText='margin-block:12px;line-height:1.6;overflow-wrap:anywhere';
+        add(note,isContact?'contact':'code-report');
+        if (isContact) note.append(doc.createElement('small'));
+        heading.after(note);
+      }
+    } else doc.querySelector('[data-slg-panel]')?.remove();
+    for (const a of doc.querySelectorAll('a[data-slg]')) {
+      const placement=a.dataset.slg;
+      const text=placement==='code-report'?labels[1]:placement==='contact'?labels[2]:'';
+      const target=active?invite:isContact&&email?email:contact;
+      if (a.getAttribute('href')!==target) a.setAttribute('href',target);
+      const label=active?(placement==='header'||placement==='footer-tool'?'Discord':'SLG NEXUS · Discord'):labels[0];
+      const content=(text?text+' · ':'')+label;
+      const display=a.querySelector('strong, span')||a;
+      if (display.textContent!==content) display.textContent=content;
+      if (placement==='contact') {
+        const help=a.parentElement.querySelector('small');
+        if (help && help.textContent!==labels[3]) {
+          help.style.display='block';
+          help.textContent=labels[3];
+        }
+      }
+      if (placement.startsWith('footer')) {
+        a.style.cssText='display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere';
+        if (placement==='footer-ko') a.style.marginInlineStart='1em';
+      }
+      if (text) a.style.cssText='display:inline-block;padding-block:10px;text-decoration:underline;font-weight:700';
+      if (active && a.title!=='SLG NEXUS · #welcome') a.setAttribute('title','SLG NEXUS · #welcome');
+      if (!active) a.removeAttribute('title');
+    }
+  }
+  function guardInvite(event) {
+    const cross=event.target.closest?.('a[data-cc-guide]');
+    if(cross&&(event.type==='click'||(event.type==='auxclick'&&event.button===1))){
+      const placement=cross.dataset.ccGuide;
+      if(['codes','events','calendar'].includes(placement)){
+        win.KD_METRICS?.emit('network_click',{placement});
+        doc.dispatchEvent(new CustomEvent('slg:network-click',{detail:{site:'kingshotdata',game:'kingshot',locale:locale(),placement}}));
+      }
+      return;
+    }
+    const a=event.target.closest?.('a[data-slg]');
+    if (!a) return;
+    if (Date.now()>=expiresAt) syncCommunity(locale());
+    if (a.getAttribute('href')===invite && (event.type==='click' || (event.type==='auxclick' && event.button===1))) {
+      win.KD_METRICS?.emit('discord_click',{placement:a.dataset.slg});
+      doc.dispatchEvent(new CustomEvent('slg:community-click',{detail:{site:'kingshotdata',game:'kingshot',locale:locale(),placement:a.dataset.slg}}));
+    }
+  }
+  ['click','auxclick','contextmenu'].forEach(name=>doc.addEventListener(name,guardInvite,true));
+  win.addEventListener('pageshow',()=>syncCommunity(locale()));
+  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)syncCommunity(locale());});
+  function scheduleExpiry() {
+    if (expiresAt===Infinity) return;
+    const left=expiresAt-Date.now();
+    if(left>0) win.setTimeout(scheduleExpiry,Math.min(left,2147483647));
+    else syncCommunity(locale());
+  }
+  scheduleExpiry();
   let refreshing = false;
   // Empty anchors carry no layout. The campaign owns eligibility, copy and links.
   function sponsorAnchor(host, placement) {
@@ -172,9 +266,10 @@
             targets.forEach((href,i)=>{if(i===6)return;const a=doc.createElement('a');a.href=href;a.textContent=words[i];a.dataset.link='';host.append(a);});
             sponsorAnchor(host, host === menu ? 'header_topup' : 'mobile_menu_topup');
           }
-          host.querySelectorAll('a').forEach(a=>{if(a.closest('[data-kd-sponsor]'))return;const p=new URL(a.href).pathname; if(currentCategory(p)===currentCategory(location.pathname))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+          host.querySelectorAll('a').forEach(a=>{if(a.hasAttribute("data-slg")||a.closest('[data-kd-sponsor]'))return;const p=new URL(a.href).pathname; if(currentCategory(p)===currentCategory(location.pathname))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
         }
       }
+      syncCommunity(l);
     } finally { refreshing=false; }
   }
   function normalizeLink(a) {

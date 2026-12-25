@@ -33,8 +33,7 @@ function open(route, ads, region, ok = true) {
 
 for (const locale of ['/','/en/','/ja/','/zh-tw/']) {
   const excluded = open(locale+'privacy/', false, true);
-  assert.equal(excluded.document.querySelectorAll('[data-kd-google-settings]').length,1);
-  assert.equal(excluded.document.querySelector('[data-kd-google-settings]').getAttribute('href'),locale+'?privacy=google');
+  assert.equal(excluded.document.querySelectorAll('[data-kd-google-settings]').length,0);
   assert.equal(excluded.document.querySelectorAll('script').length,0);
   assert.equal(excluded.checks(),0);
   const ordinary = open(locale,true,true);

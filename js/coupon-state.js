@@ -42,8 +42,13 @@
     else if (startRaw && startMs == null) reason = 'invalid-start';
     else if (startMs != null && nowMs < startMs) reason = 'not-started';
     else if (end.kind === 'exact' && nowMs >= end.ms) reason = 'expired';
-    else if (status === 'active' || status === 'expiring') reason = 'active';
-    else if (!status && (end.kind === 'exact' || end.kind === 'permanent')) reason = 'active';
+    // Third-party or open-ended observations remain in the archive, never in an active listing.
+    else if (end.kind === 'exact' && !c.reviewRequired && c.officialVerified === true &&
+      ['active','expiring'].includes(status) && Array.isArray(c.sources) && c.sources.some(source => {
+        const reviewed = instant(source?.checkedAt);
+        return source?.official === true && source.observedStatus === 'active' &&
+          reviewed != null && reviewed <= nowMs && nowMs - reviewed < 72 * 3600000;
+      })) reason = 'active';
     return { active: reason === 'active', expired: reason === 'expired', reason, expiryKind: end.kind, expiresAtMs: end.ms, startsAtMs: startMs };
   }
 
@@ -54,7 +59,8 @@
     return times.length ? Math.min(...times) : null;
   }
   function nextChange(coupons, nowMs) {
-    const times = coupons.flatMap(c => [expiry(c).ms, instant(c && c.startAt)]).filter(ms => Number.isFinite(ms) && ms > nowMs);
+    const times = coupons.flatMap(c => [expiry(c).ms, instant(c && c.startAt),
+      ...(Array.isArray(c?.sources) ? c.sources.filter(s=>s?.official).map(s=>instant(s.checkedAt)).filter(Number.isFinite).map(ms=>ms+72*3600000) : [])]).filter(ms => Number.isFinite(ms) && ms > nowMs);
     return times.length ? Math.min(...times) : null;
   }
   function sortActive(a, b) {

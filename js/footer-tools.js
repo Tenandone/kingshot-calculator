@@ -176,7 +176,7 @@
 
   function getCommunityHref(lang) {
     if (lang === 'ko') return 'https://open.kakao.com/o/gHPnO4uh';
-    return 'https://discord.gg/EjqWhTPya';
+    return '/' + lang.toLowerCase() + '/contact/';
   }
 
   async function renderInto(container, opts) {
@@ -208,6 +208,7 @@
         var statusIcon = getStatusIcon(c, nowMs);
         var dateText = getCouponDisplayDate(c);
         var isActive = isActiveCoupon(c, nowMs);
+        if (!isActive) dateText = ({ko:'만료',en:'Expired',ja:'期限切れ','zh-TW':'已過期'})[lang] + (dateText ? ' · '+dateText : '');
 
         var d = document.createElement('div');
         d.className = 'footer-coupon' + (isActive ? ' is-active' : ' is-expired');
@@ -231,13 +232,14 @@
         iconGift() +
         '<strong>' + escapeHtml(getGiftLabel(lang)) + '</strong>' +
       '</a>' +
-      '<a class="footer-cta footer-cta-community" href="' + getCommunityHref(lang) + '" target="_blank" rel="noopener noreferrer">' +
+      '<a class="footer-cta footer-cta-community" ' + (lang === 'ko' ? '' : 'data-slg="footer-tool" data-router-ignore="true" ') + 'href="' + getCommunityHref(lang) + '" target="_blank" rel="noopener noreferrer">' +
         getCommunityIcon(lang) +
         '<strong>' + escapeHtml(getCommunityLabel(lang)) + '</strong>' +
       '</a>';
 
     container.appendChild(couponWrap);
     container.appendChild(ctas);
+    window.KD_NAV?.refreshChrome();
     if (window.KINGSHOT_FEATURES && window.KINGSHOT_FEATURES.LOOTBAR_ENABLED === true) {
       var lootbar = document.createElement('div');
       lootbar.className = 'footer-image-banner';
